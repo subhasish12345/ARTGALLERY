@@ -33,7 +33,7 @@ export function FilterSidebar() {
     <Card className="sticky top-24 bg-glass">
       <CardHeader>
         <CardTitle className="flex items-center font-headline text-2xl">
-          <Filter className="mr-3 h-6 w-6 text-accent" />
+          <Filter className="mr-3 h-6 w-6 text-primary" />
           Filters
         </CardTitle>
       </CardHeader>

@@ -33,7 +33,7 @@ export function Header() {
     <header className={headerClass}>
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Palette className="h-6 w-6 text-accent" />
+          <Palette className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block font-headline text-lg">
             ArtVista
           </span>
@@ -44,7 +44,7 @@ export function Header() {
               key={link.href}
               href={link.href}
               className={cn(
-                "transition-colors hover:text-accent",
+                "transition-colors hover:text-primary",
                 pathname === link.href ? "text-foreground font-semibold" : "text-foreground/70"
               )}
             >

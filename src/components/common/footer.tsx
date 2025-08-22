@@ -11,9 +11,10 @@ export function Footer() {
             ArtVista
           </span>
         </div>
-        <p className="text-sm text-muted-foreground">
-          © {new Date().getFullYear()} ArtVista. All rights reserved.
-        </p>
+        <div className="text-sm text-muted-foreground text-center">
+          <p>© {new Date().getFullYear()} ArtVista. All rights reserved.</p>
+          <p>Developed by subhasish member of nanaites</p>
+        </div>
         <div className="flex items-center space-x-4">
           <Link href="#" aria-label="Twitter">
             <Twitter className="h-5 w-5 text-muted-foreground transition-colors hover:text-foreground" />

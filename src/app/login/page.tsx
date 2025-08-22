@@ -12,12 +12,9 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Palette, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -55,10 +52,6 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
       router.push('/');
-      toast({
-        title: "Login Successful",
-        description: "Welcome back!",
-      });
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -77,8 +70,8 @@ export default function LoginPage() {
           <div className="mb-4 flex justify-center">
             <Palette className="h-10 w-10 text-accent" />
           </div>
-          <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your account.</CardDescription>
+          <div className="text-2xl font-semibold leading-none tracking-tight font-headline text-3xl">Welcome Back</div>
+          <div className="text-sm text-muted-foreground">Enter your credentials to access your account.</div>
         </CardHeader>
         <CardContent>
           <Form {...form}>

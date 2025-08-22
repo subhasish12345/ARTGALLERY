@@ -18,16 +18,16 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative h-[60vh] w-full text-white">
+      <section className="relative h-[70vh] w-full text-white">
         <Image
           src="https://placehold.co/1920x1080.png"
           alt="Abstract art background"
           layout="fill"
           objectFit="cover"
-          className="absolute z-0"
+          className="absolute z-0 brightness-50"
           data-ai-hint="abstract art"
         />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/50 p-4 text-center">
+        <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center">
           <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>
           <p className="mt-4 max-w-2xl text-lg text-gray-200">
             Explore a world of creativity and find the perfect artwork that speaks to you.

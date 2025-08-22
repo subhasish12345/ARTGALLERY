@@ -24,10 +24,10 @@ export function FilterSidebar() {
   const [priceRange, setPriceRange] = useState([0, 50000]);
 
   return (
-    <Card className="sticky top-20">
+    <Card className="sticky top-24 bg-card/80 backdrop-blur-lg">
       <CardHeader>
         <CardTitle className="flex items-center font-headline text-2xl">
-          <Filter className="mr-2 h-5 w-5" />
+          <Filter className="mr-3 h-6 w-6 text-accent" />
           Filters
         </CardTitle>
       </CardHeader>
@@ -59,7 +59,7 @@ export function FilterSidebar() {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-4">
           <Label>Price Range</Label>
           <Slider
             min={0}
@@ -67,6 +67,7 @@ export function FilterSidebar() {
             step={100}
             value={priceRange}
             onValueChange={setPriceRange}
+            className="[&_.rc-slider-track]:bg-accent"
           />
           <div className="flex justify-between text-sm text-muted-foreground">
             <span>${priceRange[0].toLocaleString()}</span>
@@ -77,7 +78,7 @@ export function FilterSidebar() {
           <Label htmlFor="date">Creation Year</Label>
           <Input id="date" type="number" placeholder="e.g., 2023" />
         </div>
-        <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Apply Filters</Button>
+        <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Apply Filters</Button>
       </CardContent>
     </Card>
   );

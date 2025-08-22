@@ -31,7 +31,7 @@ export function Header() {
 
   return (
     <header className={headerClass}>
-      <div className="container flex h-14 items-center">
+      <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <Palette className="h-6 w-6 text-accent" />
           <span className="font-bold sm:inline-block font-headline text-lg">
@@ -44,15 +44,15 @@ export function Header() {
               key={link.href}
               href={link.href}
               className={cn(
-                "transition-colors hover:text-foreground/80",
-                pathname === link.href ? "text-foreground" : "text-foreground/60"
+                "transition-colors hover:text-accent",
+                pathname === link.href ? "text-foreground font-semibold" : "text-foreground/70"
               )}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
           {loading ? null : user ? (
             <Button variant="ghost" onClick={handleSignOut}>
               <LogOut className="mr-2 h-4 w-4" />
@@ -66,7 +66,7 @@ export function Header() {
                   Login
                 </Link>
               </Button>
-              <Button asChild>
+              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link href="/signup">
                   <UserPlus className="mr-2 h-4 w-4" />
                   Sign Up

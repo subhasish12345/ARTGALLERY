@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Palette, LogIn, UserPlus, LogOut } from "lucide-react";
+import { useState, useEffect } from 'react';
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,11 @@ export function Header() {
   const pathname = usePathname();
   const { user, signOut, loading } = useAuth();
   const router = useRouter();
+  const [headerClass, setHeaderClass] = useState('sticky top-0 z-50 w-full border-b');
+
+  useEffect(() => {
+    setHeaderClass('sticky top-0 z-50 w-full border-b bg-glass');
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -24,7 +30,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-glass">
+    <header className={headerClass}>
       <div className="container flex h-14 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <Palette className="h-6 w-6 text-accent" />

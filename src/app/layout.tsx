@@ -27,7 +27,7 @@ export default function RootLayout({
       <body className="font-body bg-background text-foreground antialiased">
         <AuthProvider>
           <div className="relative flex min-h-screen flex-col">
-            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/20 via-transparent to-accent/20 -z-10" />
+            <div className="absolute top-0 left-0 -z-10 h-full w-full bg-gradient-to-br from-primary/20 via-transparent to-accent/20"></div>
             <Header />
             <main className="flex-grow">{children}</main>
             <Footer />

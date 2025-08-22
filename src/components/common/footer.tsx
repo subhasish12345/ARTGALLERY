@@ -13,7 +13,7 @@ export function Footer() {
         </div>
         <div className="text-sm text-muted-foreground text-center">
           <p>© {new Date().getFullYear()} ArtVista. All rights reserved.</p>
-          <p>Developed by subhasish member of nanaites</p>
+          <p>Developed by SUBHASISH Memebr of NANITES</p>
         </div>
         <div className="flex items-center space-x-4">
           <Link href="#" aria-label="Twitter">

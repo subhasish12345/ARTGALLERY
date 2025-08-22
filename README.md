@@ -52,4 +52,4 @@ The application will be available at `http://localhost:9002`.
 
 ## Developed By
 
-This project was developed by **subhasish member of nanaites**.
+This project was developed by **SUBHASISH Memebr of NANITES**.

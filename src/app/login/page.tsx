@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -13,6 +14,8 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Palette, Loader2 } from 'lucide-react';
@@ -110,8 +113,8 @@ export default function LoginPage() {
           <div className="mb-4 flex justify-center">
             <Palette className="h-10 w-10 text-accent" />
           </div>
-          <div className="text-2xl font-semibold leading-none tracking-tight font-headline text-3xl">Welcome Back</div>
-          <div className="text-sm text-muted-foreground">Enter your credentials to access your account.</div>
+          <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
+          <CardDescription>Enter your credentials to access your account.</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />

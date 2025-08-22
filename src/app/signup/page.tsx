@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -13,6 +14,8 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Palette, Loader2 } from 'lucide-react';
@@ -131,8 +134,8 @@ export default function SignupPage() {
           <div className="mb-4 flex justify-center">
             <Palette className="h-10 w-10 text-accent" />
           </div>
-          <div className="text-2xl font-semibold leading-none tracking-tight font-headline text-3xl">Create an Account</div>
-          <div className="text-sm text-muted-foreground">Join ArtVista to discover and collect art.</div>
+          <CardTitle className="font-headline text-3xl">Create an Account</CardTitle>
+          <CardDescription>Join ArtVista to discover and collect art.</CardDescription>
         </CardHeader>
         <CardContent>
           <SignupForm />

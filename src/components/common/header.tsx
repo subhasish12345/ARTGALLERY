@@ -66,7 +66,7 @@ export function Header() {
                   Login
                 </Link>
               </Button>
-              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+              <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                 <Link href="/signup">
                   <UserPlus className="mr-2 h-4 w-4" />
                   Sign Up

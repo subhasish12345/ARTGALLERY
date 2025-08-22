@@ -1,0 +1,164 @@
+import type { Artist, Artwork } from './types';
+
+const artists: Artist[] = [
+  {
+    id: '1',
+    name: 'Eleanor Vance',
+    bio: 'Eleanor Vance is a contemporary painter known for her ethereal landscapes that blur the line between reality and dream. Her work explores themes of memory, nature, and the passage of time, using a unique blend of oil and cold wax on canvas.',
+    imageUrl: 'https://placehold.co/400x400.png',
+    imageHint: "artist portrait",
+    socials: {
+      twitter: 'https://twitter.com/eleanorvance',
+      instagram: 'https://instagram.com/eleanorvanceart',
+      website: 'https://eleanorvance.com',
+    },
+  },
+  {
+    id: '2',
+    name: 'Marcus Thorne',
+    bio: 'Marcus Thorne is a sculptor who works primarily with reclaimed metal and found objects. His powerful, large-scale installations are a commentary on industrialization and its impact on the environment, transforming discarded materials into objects of profound beauty and meaning.',
+    imageUrl: 'https://placehold.co/400x400.png',
+    imageHint: "artist portrait",
+    socials: {
+      instagram: 'https://instagram.com/marcusthornesculpts',
+    },
+  },
+  {
+    id: '3',
+    name: 'Clara Chen',
+    bio: 'Clara Chen is a digital artist and photographer whose work delves into the complexities of identity in the digital age. Through surreal portraits and manipulated photography, she creates visually stunning narratives that question our perception of self and reality.',
+    imageUrl: 'https://placehold.co/400x400.png',
+    imageHint: "artist portrait",
+    socials: {
+      website: 'https://clarachen.art',
+    },
+  },
+];
+
+const artworks: Artwork[] = [
+  {
+    id: '1',
+    title: 'Whispers of the Forest',
+    artistId: '1',
+    artistName: 'Eleanor Vance',
+    imageUrl: 'https://placehold.co/600x800.png',
+    imageHint: 'ethereal landscape',
+    year: 2023,
+    medium: 'Oil on Canvas',
+    style: 'Abstract',
+    price: 4500,
+    description: 'A captivating piece that captures the serene and mystical atmosphere of a forest at dawn.',
+  },
+  {
+    id: '2',
+    title: 'Industrial Heart',
+    artistId: '2',
+    artistName: 'Marcus Thorne',
+    imageUrl: 'https://placehold.co/600x600.png',
+    imageHint: 'metal sculpture',
+    year: 2022,
+    medium: 'Reclaimed Steel',
+    style: 'Sculpture',
+    price: 12000,
+    description: 'A massive heart-shaped sculpture forged from industrial steel, representing the resilience of nature.',
+  },
+  {
+    id: '3',
+    title: 'Digital Echo',
+    artistId: '3',
+    artistName: 'Clara Chen',
+    imageUrl: 'https://placehold.co/600x900.png',
+    imageHint: 'surreal portrait',
+    year: 2024,
+    medium: 'Digital Photography',
+    style: 'Surrealism',
+    price: 2800,
+    description: 'A hauntingly beautiful portrait that explores the fragmentation of identity in the online world.',
+  },
+  {
+    id: '4',
+    title: 'Coastal Reverie',
+    artistId: '1',
+    artistName: 'Eleanor Vance',
+    imageUrl: 'https://placehold.co/800x600.png',
+    imageHint: 'coastal painting',
+    year: 2022,
+    medium: 'Oil and Cold Wax',
+    style: 'Impressionism',
+    price: 5200,
+    description: 'An impressionistic view of a coastline shrouded in mist, evoking a sense of peace and nostalgia.',
+  },
+  {
+    id: '5',
+    title: 'Fading Signal',
+    artistId: '3',
+    artistName: 'Clara Chen',
+    imageUrl: 'https://placehold.co/600x750.png',
+    imageHint: 'glitch art',
+    year: 2023,
+    medium: 'Giclée Print',
+    style: 'Surrealism',
+    price: 1900,
+    description: 'A surreal composition that uses glitch art aesthetics to comment on the decay of digital information.',
+  },
+  {
+    id: '6',
+    title: 'Urban Phoenix',
+    artistId: '2',
+    artistName: 'Marcus Thorne',
+    imageUrl: 'https://placehold.co/700x700.png',
+    imageHint: 'abstract sculpture',
+    year: 2021,
+    medium: 'Welded Bronze',
+    style: 'Sculpture',
+    price: 18500,
+    description: 'A dynamic sculpture of a phoenix rising, crafted from salvaged bronze pipes and gears.',
+  },
+  {
+    id: '7',
+    title: 'Crimson Tide',
+    artistId: '1',
+    artistName: 'Eleanor Vance',
+    imageUrl: 'https://placehold.co/900x600.png',
+    imageHint: 'abstract seascape',
+    year: 2024,
+    medium: 'Acrylic on Canvas',
+    style: 'Abstract',
+    price: 6100,
+    description: 'A powerful abstract seascape dominated by deep reds and blacks, capturing the raw energy of the ocean.',
+  },
+  {
+    id: '8',
+    title: 'The Sentinel',
+    artistId: '2',
+    artistName: 'Marcus Thorne',
+    imageUrl: 'https://placehold.co/600x1000.png',
+    imageHint: 'tall sculpture',
+    year: 2020,
+    medium: 'Cast Iron and Wood',
+    style: 'Sculpture',
+    price: 25000,
+    description: 'A towering figure made of cast iron and weathered wood, standing as a silent guardian.',
+  }
+];
+
+// Simulate API calls
+export const getArtworks = async (): Promise<Artwork[]> => {
+  return new Promise(resolve => setTimeout(() => resolve(artworks), 50));
+};
+
+export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
+  return new Promise(resolve => setTimeout(() => resolve(artworks.find(art => art.id === id)), 50));
+};
+
+export const getArtists = async (): Promise<Artist[]> => {
+  return new Promise(resolve => setTimeout(() => resolve(artists), 50));
+};
+
+export const getArtistById = async (id: string): Promise<Artist | undefined> => {
+  return new Promise(resolve => setTimeout(() => resolve(artists.find(artist => artist.id === id)), 50));
+};
+
+export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
+    return new Promise(resolve => setTimeout(() => resolve(artworks.filter(art => art.artistId === artistId)), 50));
+};

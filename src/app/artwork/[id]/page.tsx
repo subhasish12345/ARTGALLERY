@@ -1,0 +1,70 @@
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { getArtworkById, getArtistById } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Separator } from '@/components/ui/separator';
+
+export default async function ArtworkPage({ params }: { params: { id: string } }) {
+  const artwork = await getArtworkById(params.id);
+
+  if (!artwork) {
+    notFound();
+  }
+
+  const artist = await getArtistById(artwork.artistId);
+
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
+        <div className="rounded-lg bg-card p-4 shadow-xl">
+          <div className="relative aspect-[3/4] w-full">
+            <Image
+              src={artwork.imageUrl}
+              alt={artwork.title}
+              layout="fill"
+              objectFit="contain"
+              className="rounded-md"
+              data-ai-hint={artwork.imageHint}
+            />
+          </div>
+        </div>
+        <div>
+          <h1 className="font-headline text-5xl font-bold">{artwork.title}</h1>
+          <div className="my-4">
+            <Link href={`/artist/${artwork.artistId}`} className="group inline-flex items-center gap-3">
+              {artist && (
+                <Avatar>
+                  <AvatarImage src={artist.imageUrl} alt={artist.name} data-ai-hint={artist.imageHint} />
+                  <AvatarFallback>{artist.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+              )}
+              <span className="text-xl font-medium text-muted-foreground group-hover:text-foreground">
+                {artwork.artistName}
+              </span>
+            </Link>
+          </div>
+
+          <p className="mt-6 text-lg">{artwork.description}</p>
+          
+          <div className="my-6 flex flex-wrap gap-2">
+            <Badge variant="secondary">{artwork.year}</Badge>
+            <Badge variant="secondary">{artwork.medium}</Badge>
+            <Badge variant="secondary">{artwork.style}</Badge>
+          </div>
+
+          <Separator className="my-8" />
+          
+          <div className="flex items-center justify-between">
+            <p className="font-headline text-4xl text-accent">
+              ${artwork.price.toLocaleString()}
+            </p>
+            <Button size="lg" className="bg-primary hover:bg-primary/90">Add to Cart</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

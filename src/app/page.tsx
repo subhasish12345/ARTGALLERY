@@ -1,3 +1,67 @@
-export default function Home() {
-  return <></>;
+import Link from 'next/link';
+import Image from 'next/image';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import { Button } from '@/components/ui/button';
+import { ArtworkCard } from '@/components/artwork-card';
+import { getArtworks } from '@/lib/data';
+import type { Artwork } from '@/lib/types';
+
+export default async function Home() {
+  const artworks: Artwork[] = await getArtworks();
+  const featuredArtworks = artworks.slice(0, 5);
+
+  return (
+    <div className="flex flex-col">
+      <section className="relative h-[60vh] w-full text-white">
+        <Image
+          src="https://placehold.co/1920x1080.png"
+          alt="Abstract art background"
+          layout="fill"
+          objectFit="cover"
+          className="absolute z-0"
+          data-ai-hint="abstract art"
+        />
+        <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/50 p-4 text-center">
+          <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>
+          <p className="mt-4 max-w-2xl text-lg text-gray-200">
+            Explore a world of creativity and find the perfect artwork that speaks to you.
+          </p>
+          <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+            <Link href="/gallery">Explore Gallery</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-4">
+          <h2 className="font-headline mb-12 text-center text-4xl font-bold">Featured Artworks</h2>
+          <Carousel
+            opts={{
+              align: 'start',
+              loop: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {featuredArtworks.map((artwork) => (
+                <CarouselItem key={artwork.id} className="md:basis-1/2 lg:basis-1/3">
+                  <div className="p-1">
+                    <ArtworkCard artwork={artwork} />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="ml-12 hidden sm:flex" />
+            <CarouselNext className="mr-12 hidden sm:flex" />
+          </Carousel>
+        </div>
+      </section>
+    </div>
+  );
 }

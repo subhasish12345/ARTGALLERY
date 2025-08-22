@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -26,7 +25,7 @@ export default function SignupPage() {
           <CardDescription>Join ArtVista to discover and collect art.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4">
+          <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" placeholder="Leonardo da Vinci" required />
@@ -42,7 +41,7 @@ export default function SignupPage() {
             <Button type="submit" className="w-full">
               Create Account
             </Button>
-          </form>
+          </div>
           <div className="mt-4 text-center text-sm">
             Already have an account?{' '}
             <Link href="/login" className="underline hover:text-accent">

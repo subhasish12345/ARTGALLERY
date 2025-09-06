@@ -20,7 +20,7 @@ export default async function Home() {
     <div className="flex flex-col">
       <section className="relative h-[70vh] w-full text-white">
         <Image
-          src="https://placehold.co/1920x1080.png"
+          src="https://picsum.photos/1920/1080"
           alt="Abstract art background"
           fill
           style={{objectFit:"cover"}}

@@ -74,7 +74,9 @@ export function AddArtworkForm() {
     setLoading(true);
     try {
       await submitArtwork({
-        sellerId: user.uid, // Using user's UID as sellerId
+        // TODO: This should be dynamically set based on the logged-in user's profile
+        // For now, we hardcode it to match the admin/seller mock data
+        sellerId: '5', 
         artistName: user.displayName, // Using user's display name
         title: data.title,
         description: data.description,

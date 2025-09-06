@@ -7,7 +7,7 @@ export default async function GalleryPage() {
   const artworks: Artwork[] = await getArtworks();
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="container mx-auto px-4 py-12 wavy-bg">
       <header className="mb-12 text-center">
         <h1 className="font-headline text-5xl font-bold">Gallery</h1>
         <p className="mt-2 text-lg text-muted-foreground">

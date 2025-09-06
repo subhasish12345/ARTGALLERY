@@ -59,13 +59,17 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(circle at top left, hsl(262.1 83.3% 57.8% / 0.1), transparent 40%),
-                      radial-gradient(circle at bottom right, hsl(47.9 95.8% 53.1% / 0.1), transparent 30%);
   }
 }
 
 @layer utilities {
   .bg-glass {
     @apply border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60;
+  }
+  .wavy-bg {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3e%3cpath fill='%23111113' fill-opacity='0.2' d='M0,160L48,176C96,192,192,224,288,229.3C384,235,480,213,576,186.7C672,160,768,128,864,128C960,128,1056,160,1152,165.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3e%3c/path%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: cover;
   }
 }

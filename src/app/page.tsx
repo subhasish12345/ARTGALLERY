@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   Carousel,
   CarouselContent,
@@ -19,13 +18,13 @@ export default async function Home() {
   return (
     <div className="flex flex-col">
       <section className="relative h-[70vh] w-full text-white">
-        <Image
-          src="https://picsum.photos/1920/1080"
-          alt="Abstract art background"
-          fill
-          style={{objectFit:"cover"}}
-          className="absolute z-0 brightness-50"
-          data-ai-hint="abstract art"
+        <video
+          src="https://videos.pexels.com/video-files/853875/853875-hd_1920_1080_25fps.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute top-0 left-0 z-0 h-full w-full object-cover brightness-50"
         />
         <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center">
           <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>
@@ -38,8 +37,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4">
+      <section className="py-16 md:py-24 relative bg-background">
+        <div className="absolute inset-0 z-0 bg-gradient-to-tr from-primary/10 via-transparent to-accent/10"></div>
+        <div className="container mx-auto px-4 relative z-10">
           <h2 className="font-headline mb-12 text-center text-4xl font-bold">Featured Artworks</h2>
           <Carousel
             opts={{

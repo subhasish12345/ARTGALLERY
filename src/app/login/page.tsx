@@ -111,6 +111,10 @@ export default function LoginPage() {
     }
   };
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-[80vh] items-center justify-center bg-transparent p-4">
       <Card className="w-full max-w-sm bg-glass">
@@ -122,7 +126,6 @@ export default function LoginPage() {
           <CardDescription>Enter your credentials to access your account.</CardDescription>
         </CardHeader>
         <CardContent>
-          {isClient && (
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
@@ -157,7 +160,6 @@ export default function LoginPage() {
                 </Button>
               </form>
             </Form>
-          )}
           <div className="mt-4 text-center text-sm">
             <Dialog>
               <DialogTrigger asChild>

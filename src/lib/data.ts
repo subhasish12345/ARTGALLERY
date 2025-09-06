@@ -326,7 +326,7 @@ export const approveArtwork = async (id: string): Promise<void> => {
             if (artworkIndex > -1) {
                 const [artworkToApprove] = pendingArtworks.splice(artworkIndex, 1);
                 artworkToApprove.status = 'active';
-                artworks.unshift(artworkToAprove);
+                artworks.unshift(artworkToApprove);
                 resolve();
             } else {
                 reject(new Error("Artwork not found in pending list."));

@@ -22,8 +22,8 @@ export default async function ArtistPage({ params }: { params: { id: string } })
           <Image
             src={artist.imageUrl}
             alt={artist.name}
-            layout="fill"
-            objectFit="cover"
+            fill
+            style={{objectFit:"cover"}}
             className="rounded-full shadow-lg"
             data-ai-hint={artist.imageHint}
           />

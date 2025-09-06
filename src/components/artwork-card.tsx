@@ -16,8 +16,8 @@ export function ArtworkCard({ artwork }: ArtworkCardProps) {
             <Image
               src={artwork.imageUrl}
               alt={artwork.title}
-              layout="fill"
-              objectFit="cover"
+              fill
+              style={{objectFit:"cover"}}
               className="transition-transform duration-300 group-hover:scale-105"
               data-ai-hint={artwork.imageHint}
             />

@@ -24,8 +24,8 @@ export default async function ArtworkPage({ params }: { params: { id: string } }
             <Image
               src={artwork.imageUrl}
               alt={artwork.title}
-              layout="fill"
-              objectFit="contain"
+              fill
+              style={{objectFit:"contain"}}
               className="rounded-md"
               data-ai-hint={artwork.imageHint}
             />

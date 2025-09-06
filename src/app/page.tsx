@@ -22,8 +22,8 @@ export default async function Home() {
         <Image
           src="https://placehold.co/1920x1080.png"
           alt="Abstract art background"
-          layout="fill"
-          objectFit="cover"
+          fill
+          style={{objectFit:"cover"}}
           className="absolute z-0 brightness-50"
           data-ai-hint="abstract art"
         />

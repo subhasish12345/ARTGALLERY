@@ -1,4 +1,6 @@
 
+"use client";
+
 import Link from 'next/link';
 import { AdminGuard } from "@/components/admin-guard";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
@@ -20,15 +22,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, DollarSign, Users, ShoppingBag, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-const salesData = [
-  { month: 'Jan', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'Feb', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'Mar', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'Apr', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
-  { month: 'Jun', total: Math.floor(Math.random() * 5000) + 1000 },
-];
 
 const recentSales = [
     { id: '1', customer: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '1,999.00'},
@@ -39,6 +34,22 @@ const recentSales = [
 ]
 
 export default function AdminDashboardPage() {
+    const [salesData, setSalesData] = useState<any[]>([]);
+
+    useEffect(() => {
+        // Generate random data on the client side to avoid hydration errors
+        const data = [
+            { month: 'Jan', total: Math.floor(Math.random() * 5000) + 1000 },
+            { month: 'Feb', total: Math.floor(Math.random() * 5000) + 1000 },
+            { month: 'Mar', total: Math.floor(Math.random() * 5000) + 1000 },
+            { month: 'Apr', total: Math.floor(Math.random() * 5000) + 1000 },
+            { month: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
+            { month: 'Jun', total: Math.floor(Math.random() * 5000) + 1000 },
+        ];
+        setSalesData(data);
+    }, []);
+
+
   return (
     <AdminGuard>
       <div className="flex min-h-screen w-full flex-col bg-muted/40">

@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Palette, LogIn, UserPlus, LogOut } from "lucide-react";
+import { Palette, LogIn, UserPlus, LogOut, Shield } from "lucide-react";
 import { useState, useEffect } from 'react';
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ const navLinks = [
   { href: "/gallery", label: "Gallery" },
   { href: "/recommendations", label: "AI Recommendations" },
 ];
+
+const ADMIN_EMAIL = "sadmisn@gmail.com";
 
 export function Header() {
   const pathname = usePathname();
@@ -54,6 +56,18 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+           {isClient && user?.email === ADMIN_EMAIL && (
+            <Link
+              href="/admin"
+              className={cn(
+                "transition-colors hover:text-primary flex items-center",
+                pathname === "/admin" ? "text-foreground font-semibold" : "text-foreground/70"
+              )}
+            >
+              <Shield className="mr-2 h-4 w-4" />
+              Admin
+            </Link>
+          )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2">
           {isClient && (

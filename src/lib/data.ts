@@ -1,6 +1,6 @@
 import type { Artist, Artwork } from './types';
 
-const artists: Artist[] = [
+let artists: Artist[] = [
   {
     id: '1',
     name: 'Eleanor Vance',
@@ -35,7 +35,7 @@ const artists: Artist[] = [
   },
 ];
 
-const artworks: Artwork[] = [
+let artworks: Artwork[] = [
   {
     id: '1',
     title: 'Whispers of the Forest',
@@ -161,4 +161,13 @@ export const getArtistById = async (id: string): Promise<Artist | undefined> => 
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
     return new Promise(resolve => setTimeout(() => resolve(artworks.filter(art => art.artistId === artistId)), 50));
+};
+
+export const addArtwork = async (artwork: Artwork): Promise<Artwork> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      artworks = [artwork, ...artworks];
+      resolve(artwork);
+    }, 50);
+  });
 };

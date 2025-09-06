@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -6,7 +7,7 @@ import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
 // The email of the administrator
-const ADMIN_EMAIL = "sadmisn@gmail.com";
+export const ADMIN_EMAIL = "sadmisn@gmail.com";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();

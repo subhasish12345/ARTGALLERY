@@ -63,6 +63,19 @@ let artists: Artist[] = [
     location: 'New York, USA',
     rating: 0,
   },
+  {
+    id: '5',
+    userId: 'sadmisn@gmail.com', // Admin user also an artist
+    name: 'Admin Artist',
+    bio: 'An administrator who is also a talented artist.',
+    imageUrl: 'https://picsum.photos/seed/artist5/400/400',
+    imageHint: "artist portrait",
+    socials: {},
+    verified: true,
+    kycStatus: 'approved',
+    location: 'San Francisco, USA',
+    rating: 5.0,
+  }
 ];
 
 let artworks: Artwork[] = [
@@ -247,6 +260,24 @@ let artworks: Artwork[] = [
     tags: ['abstract', 'music', 'texture'],
     createdAt: '2021-04-11T12:00:00Z',
   },
+  {
+    id: '11',
+    sellerId: '5', // Admin's artwork
+    artistName: 'Admin Artist',
+    title: 'Server Bloom',
+    description: 'An abstract representation of data flowing through servers.',
+    images: [{ url: 'https://picsum.photos/seed/art11/600/600', hint: 'abstract data' }],
+    medium: 'Digital Art',
+    style: 'Abstract',
+    dimensions: '1920x1080px',
+    year: 2024,
+    price: 1337,
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['abstract', 'data', 'tech'],
+    createdAt: '2024-05-01T10:00:00Z',
+  },
 ];
 
 let pendingArtworks: Artwork[] = [
@@ -274,7 +305,7 @@ let pendingArtworks: Artwork[] = [
     artistName: 'Marcus Thorne',
     title: 'Kinetic Dream',
     description: 'A complex, moving sculpture of interlocking gears that represents the passage of time.',
-    images: [{ url: 'https://picsum.photos/seed/art11/650/850', hint: 'kinetic sculpture' }],
+    images: [{ url: 'https://picsum.photos/seed/art13/650/850', hint: 'kinetic sculpture' }],
     medium: 'Copper and Brass',
     style: 'Kinetic Sculpture',
     dimensions: '20x40x20in',
@@ -289,13 +320,17 @@ let pendingArtworks: Artwork[] = [
 ];
 
 // Simulate API calls
-export const getArtworks = async (status: ArtworkStatus = 'active'): Promise<Artwork[]> => {
-  return new Promise(resolve => setTimeout(() => resolve(artworks.filter(art => art.status === status)), 50));
+export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> => {
+  const allArtworks = [...artworks, ...pendingArtworks];
+  if (!status) {
+    return new Promise(resolve => setTimeout(() => resolve(allArtworks), 50));
+  }
+  return new Promise(resolve => setTimeout(() => resolve(allArtworks.filter(art => art.status === status)), 50));
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
   // Return a copy to prevent direct modification of the original array from client-side logic.
-  return new Promise(resolve => setTimeout(() => resolve([...pendingArtworks]), 50));
+  return new Promise(resolve => setTimeout(() => resolve(pendingArtworks), 50));
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
@@ -314,6 +349,11 @@ export const getArtistById = async (id: string): Promise<Artist | undefined> => 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
     const activeArtworks = artworks.filter(art => art.status === 'active');
     return new Promise(resolve => setTimeout(() => resolve(activeArtworks.filter(art => art.sellerId === artistId)), 50));
+};
+
+export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwork[]> => {
+    const allArtworks = [...artworks, ...pendingArtworks];
+    return new Promise(resolve => setTimeout(() => resolve(allArtworks.filter(art => art.sellerId === sellerId)), 50));
 };
 
 // This function now adds to the pending list
@@ -355,8 +395,10 @@ export const rejectArtwork = async (id: string): Promise<void> => {
         setTimeout(() => {
             const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
              if (artworkIndex > -1) {
-                pendingArtworks.splice(artworkIndex, 1);
-                // The artwork is now removed from the pending list and not added anywhere else.
+                const artworkToReject = pendingArtworks[artworkIndex];
+                artworkToReject.status = 'rejected';
+                // Instead of removing, we mark as rejected and move to main artworks list
+                artworks.unshift(pendingArtworks.splice(artworkIndex, 1)[0]);
                 resolve();
             } else {
                 reject(new Error("Artwork not found in pending list."));

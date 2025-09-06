@@ -37,6 +37,9 @@ export function Header() {
   };
   
   const cartItemCount = items.length;
+  
+  // For now, we'll treat the admin as a seller for UI purposes
+  const isSeller = user?.email === ADMIN_EMAIL;
 
   return (
     <header className={headerClass}>
@@ -72,6 +75,18 @@ export function Header() {
               Upload Art
             </Link>
           )}
+           {isClient && isSeller && (
+             <Link
+              href="/seller/dashboard"
+              className={cn(
+                "transition-colors hover:text-primary flex items-center",
+                pathname.startsWith("/seller") ? "text-foreground font-semibold" : "text-foreground/70"
+              )}
+            >
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              Seller Dashboard
+            </Link>
+          )}
            {isClient && user?.email === ADMIN_EMAIL && (
             <Link
               href="/admin"
@@ -80,8 +95,8 @@ export function Header() {
                 pathname.startsWith("/admin") ? "text-foreground font-semibold" : "text-foreground/70"
               )}
             >
-              <LayoutDashboard className="mr-2 h-4 w-4" />
-              Dashboard
+              <Shield className="mr-2 h-4 w-4" />
+              Admin
             </Link>
           )}
         </nav>

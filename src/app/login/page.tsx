@@ -96,7 +96,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      router.push('/');
+      window.location.href = '/';
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -113,7 +113,7 @@ export default function LoginPage() {
     try {
       if (provider === 'google') {
         await signInWithPopup(auth, googleProvider);
-        router.push('/');
+        window.location.href = '/';
       }
       // Phone auth would be handled here
     } catch (error: any) {

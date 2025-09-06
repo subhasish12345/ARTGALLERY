@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Palette, LogIn, UserPlus, LogOut, Shield } from "lucide-react";
+import { Palette, LogIn, UserPlus, LogOut, Shield, Upload } from "lucide-react";
 import { useState, useEffect } from 'react';
 
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,18 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+           {isClient && user && (
+            <Link
+              href="/upload"
+              className={cn(
+                "transition-colors hover:text-primary flex items-center",
+                pathname === "/upload" ? "text-foreground font-semibold" : "text-foreground/70"
+              )}
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Upload Art
+            </Link>
+          )}
            {isClient && user?.email === ADMIN_EMAIL && (
             <Link
               href="/admin"

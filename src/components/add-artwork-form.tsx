@@ -1,10 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { addArtwork } from "@/lib/data";
-import { Loader2, PlusCircle } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const artworkSchema = z.object({
@@ -40,7 +40,6 @@ type ArtworkFormValues = z.infer<typeof artworkSchema>;
 
 export function AddArtworkForm() {
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const { toast } = useToast();
 
   const form = useForm<ArtworkFormValues>({
@@ -57,31 +56,26 @@ export function AddArtworkForm() {
   async function onSubmit(data: ArtworkFormValues) {
     setLoading(true);
     try {
-      await addArtwork({
-        ...data,
-        id: Date.now().toString(),
-        artistId: "new-artist", // Placeholder
-        year: new Date().getFullYear(),
-        medium: "User-Added",
-        style: "User-Added",
-        imageHint: "custom artwork",
-      });
+      // In a real application, this would send the data to a backend for approval.
+      // For now, we simulate this by logging it and showing a success message.
+      console.log("Artwork submitted for review:", data);
+      
+      // We are not adding the artwork directly anymore.
+      // await addArtwork({ ... });
 
       toast({
-        title: "Artwork Added!",
-        description: "The new artwork has been successfully added to the gallery.",
+        title: "Submission Received!",
+        description: "Your artwork has been submitted for review by our admin team.",
       });
       
       form.reset();
-      router.push("/gallery");
-      router.refresh(); // Refresh page to show new artwork
 
     } catch (error) {
       console.error(error);
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
-        description: "Could not add the artwork. Please try again.",
+        description: "Could not submit your artwork. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -91,9 +85,9 @@ export function AddArtworkForm() {
   return (
     <Card className="bg-glass">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Add New Artwork</CardTitle>
+        <CardTitle className="font-headline text-2xl">Submit Your Artwork</CardTitle>
         <CardDescription>
-          Fill out the form below to add a new piece to the gallery.
+          Fill out the form below to submit your art for review.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -117,7 +111,7 @@ export function AddArtworkForm() {
               name="artistName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Artist Name</FormLabel>
+                  <FormLabel>Your Artist Name</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., 'Vincent van Gogh'" {...field} />
                   </FormControl>
@@ -174,9 +168,9 @@ export function AddArtworkForm() {
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
-                <PlusCircle className="mr-2 h-4 w-4" />
+                <Send className="mr-2 h-4 w-4" />
               )}
-              Add Artwork
+              Submit for Review
             </Button>
           </form>
         </Form>

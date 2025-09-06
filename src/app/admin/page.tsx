@@ -1,5 +1,4 @@
 import { AdminGuard } from "@/components/admin-guard";
-import { AddArtworkForm } from "@/components/add-artwork-form";
 
 export default function AdminPage() {
   return (
@@ -8,11 +7,16 @@ export default function AdminPage() {
         <header className="mb-12 text-center">
           <h1 className="font-headline text-5xl font-bold">Admin Panel</h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            Manage your art gallery content.
+            Artwork submissions will be reviewed here.
           </p>
         </header>
         <main className="mx-auto max-w-2xl">
-            <AddArtworkForm />
+           <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-8 text-center">
+              <h2 className="font-headline text-2xl mb-4">Submissions Review</h2>
+              <p className="text-muted-foreground">
+                This is where you will approve or reject artwork submitted by sellers. This functionality will be built in the next step.
+              </p>
+            </div>
         </main>
       </div>
     </AdminGuard>

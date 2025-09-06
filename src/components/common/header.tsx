@@ -3,12 +3,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Palette, LogIn, UserPlus, LogOut, Shield, Upload } from "lucide-react";
+import { Palette, LogIn, UserPlus, LogOut, Shield, Upload, ShoppingCart } from "lucide-react";
 import { useState, useEffect } from 'react';
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useCart } from "@/hooks/use-cart";
 
 const navLinks = [
   { href: "/gallery", label: "Gallery" },
@@ -20,6 +21,7 @@ const ADMIN_EMAIL = "sadmisn@gmail.com";
 export function Header() {
   const pathname = usePathname();
   const { user, signOut, loading } = useAuth();
+  const { items } = useCart();
   const router = useRouter();
   const [headerClass, setHeaderClass] = useState('sticky top-0 z-50 w-full border-b');
   const [isClient, setIsClient] = useState(false);
@@ -33,6 +35,8 @@ export function Header() {
     await signOut();
     router.push('/');
   };
+  
+  const cartItemCount = items.length;
 
   return (
     <header className={headerClass}>
@@ -82,6 +86,19 @@ export function Header() {
           )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2">
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/cart">
+                    <div className="relative">
+                        <ShoppingCart className="h-5 w-5" />
+                        {isClient && cartItemCount > 0 && (
+                            <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+                                {cartItemCount}
+                            </span>
+                        )}
+                    </div>
+                    <span className="sr-only">Shopping Cart</span>
+                </Link>
+            </Button>
           {isClient && (
             loading ? null : user ? (
               <Button variant="ghost" onClick={handleSignOut}>

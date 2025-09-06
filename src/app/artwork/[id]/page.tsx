@@ -1,21 +1,64 @@
 
+"use client";
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getArtworkById, getArtistById } from '@/lib/data';
+import type { Artwork, Artist } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import { useEffect, useState } from 'react';
+import { useCart } from '@/hooks/use-cart';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
-export default async function ArtworkPage({ params }: { params: { id:string } }) {
-  const artwork = await getArtworkById(params.id);
+export default function ArtworkPage({ params }: { params: { id:string } }) {
+  const [artwork, setArtwork] = useState<Artwork | null>(null);
+  const [artist, setArtist] = useState<Artist | null>(null);
+  const [loading, setLoading] = useState(true);
+  
+  const { addItem } = useCart();
+  const { toast } = useToast();
 
-  if (!artwork) {
-    notFound();
+  useEffect(() => {
+    const fetchArtworkData = async () => {
+      setLoading(true);
+      const fetchedArtwork = await getArtworkById(params.id);
+      if (fetchedArtwork) {
+        setArtwork(fetchedArtwork);
+        const fetchedArtist = await getArtistById(fetchedArtwork.sellerId);
+        setArtist(fetchedArtist || null);
+      }
+      setLoading(false);
+    };
+
+    fetchArtworkData();
+  }, [params.id]);
+
+  const handleAddToCart = () => {
+    if (artwork) {
+      addItem(artwork);
+      toast({
+        title: "Added to Cart",
+        description: `"${artwork.title}" has been added to your cart.`,
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+       <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    )
   }
 
-  const artist = await getArtistById(artwork.sellerId);
+  if (!artwork) {
+    return notFound();
+  }
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -63,7 +106,9 @@ export default async function ArtworkPage({ params }: { params: { id:string } })
             <p className="font-headline text-4xl text-accent">
               ${artwork.price.toLocaleString()}
             </p>
-            <Button size="lg" className="bg-primary hover:bg-primary/90">Add to Cart</Button>
+            <Button size="lg" className="bg-primary hover:bg-primary/90" onClick={handleAddToCart}>
+              Add to Cart
+            </Button>
           </div>
         </div>
       </div>

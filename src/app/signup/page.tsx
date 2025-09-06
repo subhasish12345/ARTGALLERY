@@ -29,14 +29,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 
 const signupSchema = z.object({
   name: z.string().min(1, { message: 'Name is required' }),
   email: z.string().email({ message: 'Invalid email address' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
-  role: z.enum(["buyer", "seller"], { required_error: "You must select a role." }),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
@@ -58,7 +56,6 @@ export default function SignupPage() {
       name: '',
       email: '',
       password: '',
-      role: "buyer",
     },
   });
 
@@ -76,8 +73,8 @@ export default function SignupPage() {
       });
 
       // Here you would typically save the user's role to your database (e.g., Firestore)
-      // For now, we'll just log it.
-      console.log("User signed up with role:", data.role);
+      // By default, all users are buyers. A separate flow will handle becoming a seller.
+      console.log("User signed up with default role: buyer");
 
       await sendEmailVerification(userCredential.user);
       
@@ -121,40 +118,6 @@ export default function SignupPage() {
           )}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-               <FormField
-                  control={form.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>Sign up as a...</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex space-x-4"
-                        >
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="buyer" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Buyer
-                            </FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="seller" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Seller
-                            </FormLabel>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               <FormField
                 control={form.control}
                 name="name"

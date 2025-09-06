@@ -24,6 +24,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { submitArtwork } from "@/lib/data";
 import { Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +40,7 @@ const artworkSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
   price: z.coerce.number().min(0, "Price must be a positive number"),
+  currency: z.string().min(1, "Currency is required"),
   imageUrl: z.string().url("Please enter a valid image URL"),
   medium: z.string().min(1, "Medium is required"),
   style: z.string().min(1, "Style is required"),
@@ -53,6 +61,7 @@ export function AddArtworkForm() {
       title: "",
       description: "",
       price: 0,
+      currency: 'USD',
       imageUrl: "",
       medium: "Oil on Canvas",
       style: "Abstract",
@@ -86,7 +95,7 @@ export function AddArtworkForm() {
         style: data.style,
         dimensions: data.dimensions,
         year: data.year,
-        currency: 'USD',
+        currency: data.currency as 'USD',
         inventoryCount: 1,
         tags: [data.medium, data.style],
       });
@@ -151,40 +160,70 @@ export function AddArtworkForm() {
               )}
             />
              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="medium"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Medium</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a medium" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Oil on Canvas">Oil on Canvas</SelectItem>
+                          <SelectItem value="Acrylic on Canvas">Acrylic on Canvas</SelectItem>
+                          <SelectItem value="Watercolor">Watercolor</SelectItem>
+                          <SelectItem value="Sketch">Sketch</SelectItem>
+                          <SelectItem value="Pastel">Pastel</SelectItem>
+                          <SelectItem value="Sculpture">Sculpture</SelectItem>
+                          <SelectItem value="Photography">Photography</SelectItem>
+                          <SelectItem value="Digital Art">Digital Art</SelectItem>
+                          <SelectItem value="Mixed Media">Mixed Media</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                <FormField
-                control={form.control}
-                name="medium"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Medium</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Oil on Canvas" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="style"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Style</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Abstract" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  control={form.control}
+                  name="style"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Style</FormLabel>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a style" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Abstract">Abstract</SelectItem>
+                          <SelectItem value="Realism">Realism</SelectItem>
+                          <SelectItem value="Impressionism">Impressionism</SelectItem>
+                          <SelectItem value="Surrealism">Surrealism</SelectItem>
+                          <SelectItem value="Pop Art">Pop Art</SelectItem>
+                          <SelectItem value="Minimalism">Minimalism</SelectItem>
+                          <SelectItem value="Futurism">Futurism</SelectItem>
+                          <SelectItem value="Cubism">Cubism</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <FormField
+               <div className="grid grid-cols-2 gap-2">
+                 <FormField
                     control={form.control}
                     name="price"
                     render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Price (USD)</FormLabel>
+                        <FormItem className="col-span-1">
+                        <FormLabel>Price</FormLabel>
                         <FormControl>
                             <Input type="number" {...field} />
                         </FormControl>
@@ -192,6 +231,30 @@ export function AddArtworkForm() {
                         </FormItem>
                     )}
                     />
+                 <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                        <FormItem className="col-span-1">
+                        <FormLabel>Currency</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Currency"/>
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="USD">USD</SelectItem>
+                                <SelectItem value="INR">INR</SelectItem>
+                                <SelectItem value="EUR">EUR</SelectItem>
+                                <SelectItem value="GBP">GBP</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
                 <FormField
                     control={form.control}
                     name="dimensions"

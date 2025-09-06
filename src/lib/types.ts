@@ -12,7 +12,7 @@ export interface Artwork {
   dimensions: string;
   year: number;
   price: number;
-  currency: 'USD';
+  currency: 'USD' | 'INR' | 'EUR' | 'GBP';
   status: ArtworkStatus;
   inventoryCount: number;
   tags: string[];

@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Palette, LogIn, UserPlus, LogOut, Shield, Upload, ShoppingCart } from "lucide-react";
+import { Palette, LogIn, UserPlus, LogOut, Shield, Upload, ShoppingCart, LayoutDashboard } from "lucide-react";
 import { useState, useEffect } from 'react';
 
 import { Button } from "@/components/ui/button";
@@ -77,11 +77,11 @@ export function Header() {
               href="/admin"
               className={cn(
                 "transition-colors hover:text-primary flex items-center",
-                pathname === "/admin" ? "text-foreground font-semibold" : "text-foreground/70"
+                pathname.startsWith("/admin") ? "text-foreground font-semibold" : "text-foreground/70"
               )}
             >
-              <Shield className="mr-2 h-4 w-4" />
-              Admin
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              Dashboard
             </Link>
           )}
         </nav>

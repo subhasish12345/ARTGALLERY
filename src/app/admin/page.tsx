@@ -1,173 +1,162 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import Link from 'next/link';
 import { AdminGuard } from "@/components/admin-guard";
-import { getPendingArtworks, approveArtwork, rejectArtwork } from "@/lib/data";
-import type { Artwork } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import {
   Card,
   CardContent,
-  CardFooter,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Check, Loader2, X } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Button } from '@/components/ui/button';
+import { ArrowUpRight, DollarSign, Users, ShoppingBag, Send } from 'lucide-react';
 
-export default function AdminPage() {
-  const [submissions, setSubmissions] = useState<Artwork[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const { toast } = useToast();
+const salesData = [
+  { month: 'Jan', total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: 'Feb', total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: 'Mar', total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: 'Apr', total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
+  { month: 'Jun', total: Math.floor(Math.random() * 5000) + 1000 },
+];
 
-  const fetchSubmissions = async () => {
-    setLoading(true);
-    try {
-      const pending = await getPendingArtworks();
-      setSubmissions(pending);
-    } catch (error) {
-      console.error("Failed to fetch submissions:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not fetch artwork submissions.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+const recentSales = [
+    { id: '1', customer: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '1,999.00'},
+    { id: '2', customer: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '39.00'},
+    { id: '3', customer: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '299.00'},
+    { id: '4', customer: 'William Kim', email: 'will@email.com', amount: '99.00'},
+    { id: '5', customer: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '39.00'},
+]
 
-  useEffect(() => {
-    fetchSubmissions();
-  }, []);
-
-  const handleApprove = async (id: string) => {
-    setUpdatingId(id);
-    try {
-      await approveArtwork(id);
-      toast({
-        title: "Success",
-        description: "Artwork has been approved and is now live.",
-      });
-      // Refresh the list
-      fetchSubmissions();
-    } catch (error) {
-      console.error("Failed to approve artwork:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not approve the artwork.",
-      });
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
-  const handleReject = async (id: string) => {
-    setUpdatingId(id);
-    try {
-      await rejectArtwork(id);
-      toast({
-        title: "Artwork Rejected",
-        description: "The artwork submission has been rejected.",
-      });
-      // Refresh the list
-      fetchSubmissions();
-    } catch (error) {
-      console.error("Failed to reject artwork:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not reject the artwork.",
-      });
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
+export default function AdminDashboardPage() {
   return (
     <AdminGuard>
-      <div className="container mx-auto px-4 py-12">
-        <header className="mb-12 text-center">
-          <h1 className="font-headline text-5xl font-bold">Admin Panel</h1>
-          <p className="mt-2 text-lg text-muted-foreground">
-            Review and approve new artwork submissions.
-          </p>
-        </header>
-        <main className="mx-auto max-w-4xl">
-          {loading ? (
-            <div className="flex h-64 items-center justify-center">
-              <Loader2 className="h-16 w-16 animate-spin text-primary" />
-            </div>
-          ) : submissions.length === 0 ? (
-            <div className="rounded-lg border bg-card p-8 text-center text-card-foreground shadow-sm">
-              <h2 className="font-headline text-2xl">No Pending Submissions</h2>
-              <p className="mt-2 text-muted-foreground">
-                There are currently no new artworks to review.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              {submissions.map((artwork) => (
-                <Card key={artwork.id} className="bg-card">
-                  <CardHeader>
-                    <div className="relative aspect-video w-full">
-                       <Image
-                        src={artwork.images[0].url}
-                        alt={artwork.title}
-                        fill
-                        style={{objectFit:"cover"}}
-                        className="rounded-md"
-                        data-ai-hint={artwork.images[0].hint}
-                      />
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <CardTitle className="font-headline">{artwork.title}</CardTitle>
-                    <CardDescription>by {artwork.artistName}</CardDescription>
-                    <p className="mt-4 text-sm">{artwork.description}</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        <Badge variant="secondary">{artwork.medium}</Badge>
-                        <Badge variant="secondary">{artwork.style}</Badge>
-                        <Badge variant="outline">${artwork.price.toLocaleString()}</Badge>
-                    </div>
-                  </CardContent>
-                  <CardFooter className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleReject(artwork.id)}
-                      disabled={updatingId === artwork.id}
-                    >
-                      {updatingId === artwork.id ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <X className="mr-2 h-4 w-4" />
-                      )}
-                      Reject
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => handleApprove(artwork.id)}
-                      disabled={updatingId === artwork.id}
-                    >
-                      {updatingId === artwork.id ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Check className="mr-2 h-4 w-4" />
-                      )}
-                      Approve
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          )}
+      <div className="flex min-h-screen w-full flex-col bg-muted/40">
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+          <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Total Revenue
+                </CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">$45,231.89</div>
+                <p className="text-xs text-muted-foreground">
+                  +20.1% from last month
+                </p>
+              </CardContent>
+            </Card>
+             <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Sales</CardTitle>
+                <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">+12,234</div>
+                <p className="text-xs text-muted-foreground">
+                  +19% from last month
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Active Sellers</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">+573</div>
+                <p className="text-xs text-muted-foreground">
+                  +201 since last hour
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Pending Submissions
+                </CardTitle>
+                <Send className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">12</div>
+                 <p className="text-xs text-muted-foreground">
+                  <Link href="/admin/submissions" className='underline hover:text-primary'>Review submissions</Link>
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+            <Card className="xl:col-span-2">
+              <CardHeader>
+                <CardTitle>Sales Overview</CardTitle>
+                <CardDescription>
+                  An overview of sales activity for the last 6 months.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                 <ResponsiveContainer width="100%" height={350}>
+                     <BarChart data={salesData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                        <Tooltip cursor={{fill: 'hsl(var(--muted))'}} />
+                        <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                 </ResponsiveContainer>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center">
+                <div className="grid gap-2">
+                    <CardTitle>Recent Sales</CardTitle>
+                    <CardDescription>
+                        You made 265 sales this month.
+                    </CardDescription>
+                </div>
+                 <Button asChild size="sm" className="ml-auto gap-1">
+                  <Link href="#">
+                    View All
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Customer</TableHead>
+                            <TableHead className='text-right'>Amount</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                  <TableBody>
+                   {recentSales.map(sale => (
+                     <TableRow key={sale.id}>
+                      <TableCell>
+                        <div className="font-medium">{sale.customer}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {sale.email}
+                        </div>
+                      </TableCell>
+                      <TableCell className='text-right'>${sale.amount}</TableCell>
+                    </TableRow>
+                   ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
         </main>
       </div>
     </AdminGuard>

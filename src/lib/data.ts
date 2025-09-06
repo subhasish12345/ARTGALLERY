@@ -1,10 +1,11 @@
 
 import type { Artist, Artwork, ArtworkStatus } from './types';
 
+// Let's change the userIds to be emails for clarity
 let artists: Artist[] = [
   {
     id: '1',
-    userId: 'user1',
+    userId: 'eleanor.vance@example.com',
     name: 'Eleanor Vance',
     bio: 'Eleanor Vance is a contemporary painter known for her ethereal landscapes that blur the line between reality and dream. Her work explores themes of memory, nature, and the passage of time, using a unique blend of oil and cold wax on canvas.',
     imageUrl: 'https://picsum.photos/seed/artist1/400/400',
@@ -21,7 +22,7 @@ let artists: Artist[] = [
   },
   {
     id: '2',
-    userId: 'user2',
+    userId: 'marcus.thorne@example.com',
     name: 'Marcus Thorne',
     bio: 'Marcus Thorne is a sculptor who works primarily with reclaimed metal and found objects. His powerful, large-scale installations are a commentary on industrialization and its impact on the environment, transforming discarded materials into objects of profound beauty and meaning.',
     imageUrl: 'https://picsum.photos/seed/artist2/400/400',
@@ -36,7 +37,7 @@ let artists: Artist[] = [
   },
   {
     id: '3',
-    userId: 'user3',
+    userId: 'clara.chen@example.com',
     name: 'Clara Chen',
     bio: 'Clara Chen is a digital artist and photographer whose work delves into the complexities of identity in the digital age. Through surreal portraits and manipulated photography, she creates visually stunning narratives that question our perception of self and reality.',
     imageUrl: 'https://picsum.photos/seed/artist3/400/400',
@@ -48,6 +49,19 @@ let artists: Artist[] = [
     kycStatus: 'pending',
     location: 'Tokyo, Japan',
     rating: 4.7,
+  },
+   {
+    id: '4',
+    userId: 'new.user@example.com',
+    name: 'Alex Doe',
+    bio: 'A new and upcoming artist exploring digital mediums.',
+    imageUrl: 'https://picsum.photos/seed/artist4/400/400',
+    imageHint: "artist portrait",
+    socials: {},
+    verified: false,
+    kycStatus: 'rejected',
+    location: 'New York, USA',
+    rating: 0,
   },
 ];
 

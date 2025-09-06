@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,7 +63,12 @@ function SignupForm() {
       await updateProfile(userCredential.user, {
         displayName: data.name,
       });
-      router.push('/');
+      await sendEmailVerification(userCredential.user);
+      toast({
+        title: 'Verification Email Sent',
+        description: "We've sent a verification link to your email address. Please check your inbox (and spam folder) to activate your account.",
+      });
+      router.push('/login');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -135,7 +140,7 @@ export default function SignupPage() {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center bg-transparent p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm bg-glass">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Palette className="h-10 w-10 text-accent" />

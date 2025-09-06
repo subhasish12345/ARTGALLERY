@@ -18,7 +18,8 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Palette, Loader2 } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Palette, Loader2, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -41,6 +42,7 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [notification, setNotification] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -59,6 +61,7 @@ export default function SignupPage() {
 
   const onSubmit = async (data: SignupFormValues) => {
     setLoading(true);
+    setNotification(null);
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
@@ -69,11 +72,10 @@ export default function SignupPage() {
         displayName: data.name,
       });
       await sendEmailVerification(userCredential.user);
-      toast({
-        title: 'Verification Email Sent',
-        description: "We've sent a verification link to your email address. Please check your inbox (and spam folder) to activate your account.",
-      });
-      router.push('/login');
+      
+      setNotification("We've sent a verification link to your email address. Please check your inbox (and spam folder) to activate your account. You can now log in.");
+      form.reset();
+
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -100,6 +102,15 @@ export default function SignupPage() {
           <CardDescription>Join ArtVista to discover and collect art.</CardDescription>
         </CardHeader>
         <CardContent>
+          {notification && (
+            <Alert variant="default" className="mb-4 border-green-500 text-green-700">
+              <CheckCircle className="h-4 w-4 !text-green-500" />
+              <AlertTitle>Verification Email Sent!</AlertTitle>
+              <AlertDescription>
+                {notification}
+              </AlertDescription>
+            </Alert>
+          )}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField

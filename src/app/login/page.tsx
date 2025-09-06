@@ -27,7 +27,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Palette, Loader2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Palette, Loader2, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -51,6 +52,7 @@ export default function LoginPage() {
   const [resetEmail, setResetEmail] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [resetNotification, setResetNotification] = useState<string | null>(null);
   
   const router = useRouter();
   const { toast } = useToast();
@@ -85,6 +87,7 @@ export default function LoginPage() {
 
   const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    setResetNotification(null);
     if (!resetEmail) {
       toast({
         variant: 'destructive',
@@ -96,10 +99,7 @@ export default function LoginPage() {
     setResetLoading(true);
     try {
       await sendPasswordResetEmail(auth, resetEmail);
-      toast({
-        title: 'Password Reset Email Sent',
-        description: 'Please check your inbox (and spam folder) for the reset link.',
-      });
+      setResetNotification('Please check your inbox (and spam folder) for the reset link.');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -161,7 +161,7 @@ export default function LoginPage() {
               </form>
             </Form>
           <div className="mt-4 text-center text-sm">
-            <Dialog>
+            <Dialog onOpenChange={() => setResetNotification(null)}>
               <DialogTrigger asChild>
                 <Button variant="link" className="p-0 h-auto font-normal">Forgot password?</Button>
               </DialogTrigger>
@@ -172,6 +172,14 @@ export default function LoginPage() {
                     Enter your email address and we&apos;ll send you a link to reset your password.
                   </DialogDescription>
                 </DialogHeader>
+                 {resetNotification && (
+                  <Alert variant="default" className="border-green-500 text-green-700">
+                    <CheckCircle className="h-4 w-4 !text-green-500" />
+                    <AlertDescription>
+                      {resetNotification}
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <form onSubmit={handlePasswordReset} className="space-y-4">
                   <Input
                     type="email"

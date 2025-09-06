@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -19,9 +20,11 @@ export function Header() {
   const { user, signOut, loading } = useAuth();
   const router = useRouter();
   const [headerClass, setHeaderClass] = useState('sticky top-0 z-50 w-full border-b');
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setHeaderClass('sticky top-0 z-50 w-full border-b bg-glass');
+    setIsClient(true);
   }, []);
 
   const handleSignOut = async () => {
@@ -53,26 +56,28 @@ export function Header() {
           ))}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          {loading ? null : user ? (
-            <Button variant="ghost" onClick={handleSignOut}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
-          ) : (
-            <>
-              <Button variant="ghost" asChild>
-                <Link href="/login">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Login
-                </Link>
+          {isClient && (
+            loading ? null : user ? (
+              <Button variant="ghost" onClick={handleSignOut}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
               </Button>
-              <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
-                <Link href="/signup">
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Sign Up
-                </Link>
-              </Button>
-            </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Login
+                  </Link>
+                </Button>
+                <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  <Link href="/signup">
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Sign Up
+                  </Link>
+                </Button>
+              </>
+            )
           )}
         </div>
       </div>

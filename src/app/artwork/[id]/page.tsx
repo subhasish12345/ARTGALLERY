@@ -8,14 +8,14 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 
-export default async function ArtworkPage({ params }: { params: { id: string } }) {
+export default async function ArtworkPage({ params }: { params: { id:string } }) {
   const artwork = await getArtworkById(params.id);
 
   if (!artwork) {
     notFound();
   }
 
-  const artist = await getArtistById(artwork.artistId);
+  const artist = await getArtistById(artwork.sellerId);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -23,19 +23,19 @@ export default async function ArtworkPage({ params }: { params: { id: string } }
         <div className="rounded-lg bg-card p-4 shadow-xl">
           <div className="relative aspect-[3/4] w-full">
             <Image
-              src={artwork.imageUrl}
+              src={artwork.images[0].url}
               alt={artwork.title}
               fill
               style={{objectFit:"contain"}}
               className="rounded-md"
-              data-ai-hint={artwork.imageHint}
+              data-ai-hint={artwork.images[0].hint}
             />
           </div>
         </div>
         <div>
           <h1 className="font-headline text-5xl font-bold">{artwork.title}</h1>
           <div className="my-4">
-            <Link href={`/artist/${artwork.artistId}`} className="group inline-flex items-center gap-3">
+            <Link href={`/artist/${artwork.sellerId}`} className="group inline-flex items-center gap-3">
               {artist && (
                 <Avatar>
                   <AvatarImage src={artist.imageUrl} alt={artist.name} data-ai-hint={artist.imageHint} />
@@ -54,6 +54,7 @@ export default async function ArtworkPage({ params }: { params: { id: string } }
             <Badge variant="secondary">{artwork.year}</Badge>
             <Badge variant="secondary">{artwork.medium}</Badge>
             <Badge variant="secondary">{artwork.style}</Badge>
+            <Badge variant="secondary">{artwork.dimensions}</Badge>
           </div>
 
           <Separator className="my-8" />

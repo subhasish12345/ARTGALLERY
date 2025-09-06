@@ -1,10 +1,12 @@
+
 import { getArtworks } from '@/lib/data';
 import type { Artwork } from '@/lib/types';
 import { ArtworkCard } from '@/components/artwork-card';
 import { FilterSidebar } from '@/components/filter-sidebar';
 
 export default async function GalleryPage() {
-  const artworks: Artwork[] = await getArtworks();
+  // Only fetch 'active' artworks for the public gallery
+  const artworks: Artwork[] = await getArtworks('active');
 
   return (
     <div className="container mx-auto px-4 py-12 wavy-bg">

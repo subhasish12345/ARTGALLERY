@@ -24,16 +24,20 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { addArtwork } from "@/lib/data";
+import { submitArtwork } from "@/lib/data";
 import { Loader2, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 const artworkSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  artistName: z.string().min(1, "Artist name is required"),
   description: z.string().min(1, "Description is required"),
   price: z.coerce.number().min(0, "Price must be a positive number"),
   imageUrl: z.string().url("Please enter a valid image URL"),
+  medium: z.string().min(1, "Medium is required"),
+  style: z.string().min(1, "Style is required"),
+  dimensions: z.string().min(1, "Dimensions are required"),
+  year: z.coerce.number().min(1000, "Enter a valid year"),
 });
 
 type ArtworkFormValues = z.infer<typeof artworkSchema>;
@@ -41,27 +45,49 @@ type ArtworkFormValues = z.infer<typeof artworkSchema>;
 export function AddArtworkForm() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const form = useForm<ArtworkFormValues>({
     resolver: zodResolver(artworkSchema),
     defaultValues: {
       title: "",
-      artistName: "",
       description: "",
       price: 0,
       imageUrl: "",
+      medium: "Oil on Canvas",
+      style: "Abstract",
+      dimensions: "24x36in",
+      year: new Date().getFullYear(),
     },
   });
 
   async function onSubmit(data: ArtworkFormValues) {
+    if (!user || !user.displayName) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "You must be logged in and have a display name to submit artwork.",
+        });
+        return;
+    }
+
     setLoading(true);
     try {
-      // In a real application, this would send the data to a backend for approval.
-      // For now, we simulate this by logging it and showing a success message.
-      console.log("Artwork submitted for review:", data);
-      
-      // We are not adding the artwork directly anymore.
-      // await addArtwork({ ... });
+      await submitArtwork({
+        sellerId: user.uid, // Using user's UID as sellerId
+        artistName: user.displayName, // Using user's display name
+        title: data.title,
+        description: data.description,
+        price: data.price,
+        images: [{ url: data.imageUrl, hint: data.title.toLowerCase().split(" ").slice(0,2).join(" ") }],
+        medium: data.medium,
+        style: data.style,
+        dimensions: data.dimensions,
+        year: data.year,
+        currency: 'USD',
+        inventoryCount: 1,
+        tags: [data.medium, data.style],
+      });
 
       toast({
         title: "Submission Received!",
@@ -85,7 +111,7 @@ export function AddArtworkForm() {
   return (
     <Card className="bg-glass">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Submit Your Artwork</CardTitle>
+        <CardTitle className="font-headline text-2xl">Artwork Details</CardTitle>
         <CardDescription>
           Fill out the form below to submit your art for review.
         </CardDescription>
@@ -108,19 +134,6 @@ export function AddArtworkForm() {
             />
             <FormField
               control={form.control}
-              name="artistName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Artist Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 'Vincent van Gogh'" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
@@ -135,19 +148,75 @@ export function AddArtworkForm() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Price ($)</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+               <FormField
+                control={form.control}
+                name="medium"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Medium</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Oil on Canvas" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="style"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Style</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Abstract" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Price (USD)</FormLabel>
+                        <FormControl>
+                            <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="dimensions"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Dimensions</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., 24x36in" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="year"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Year</FormLabel>
+                        <FormControl>
+                            <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </div>
             <FormField
               control={form.control}
               name="imageUrl"

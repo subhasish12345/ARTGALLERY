@@ -15,12 +15,12 @@ export function ArtworkCard({ artwork }: ArtworkCardProps) {
         <CardContent className="p-0 flex-grow">
           <div className="relative aspect-[3/4] w-full overflow-hidden">
             <Image
-              src={artwork.imageUrl}
+              src={artwork.images[0].url}
               alt={artwork.title}
               fill
               style={{objectFit:"cover"}}
               className="transition-transform duration-500 group-hover:scale-110"
-              data-ai-hint={artwork.imageHint}
+              data-ai-hint={artwork.images[0].hint}
             />
           </div>
         </CardContent>

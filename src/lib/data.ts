@@ -1,8 +1,10 @@
-import type { Artist, Artwork } from './types';
+
+import type { Artist, Artwork, ArtworkStatus } from './types';
 
 let artists: Artist[] = [
   {
     id: '1',
+    userId: 'user1',
     name: 'Eleanor Vance',
     bio: 'Eleanor Vance is a contemporary painter known for her ethereal landscapes that blur the line between reality and dream. Her work explores themes of memory, nature, and the passage of time, using a unique blend of oil and cold wax on canvas.',
     imageUrl: 'https://picsum.photos/seed/artist1/400/400',
@@ -12,9 +14,14 @@ let artists: Artist[] = [
       instagram: 'https://instagram.com/eleanorvanceart',
       website: 'https://eleanorvance.com',
     },
+    verified: true,
+    kycStatus: 'approved',
+    location: 'Paris, France',
+    rating: 4.9,
   },
   {
     id: '2',
+    userId: 'user2',
     name: 'Marcus Thorne',
     bio: 'Marcus Thorne is a sculptor who works primarily with reclaimed metal and found objects. His powerful, large-scale installations are a commentary on industrialization and its impact on the environment, transforming discarded materials into objects of profound beauty and meaning.',
     imageUrl: 'https://picsum.photos/seed/artist2/400/400',
@@ -22,9 +29,14 @@ let artists: Artist[] = [
     socials: {
       instagram: 'https://instagram.com/marcusthornesculpts',
     },
+    verified: true,
+    kycStatus: 'approved',
+    location: 'Berlin, Germany',
+    rating: 4.8,
   },
   {
     id: '3',
+    userId: 'user3',
     name: 'Clara Chen',
     bio: 'Clara Chen is a digital artist and photographer whose work delves into the complexities of identity in the digital age. Through surreal portraits and manipulated photography, she creates visually stunning narratives that question our perception of self and reality.',
     imageUrl: 'https://picsum.photos/seed/artist3/400/400',
@@ -32,214 +44,248 @@ let artists: Artist[] = [
     socials: {
       website: 'https://clarachen.art',
     },
+    verified: false,
+    kycStatus: 'pending',
+    location: 'Tokyo, Japan',
+    rating: 4.7,
   },
 ];
 
 let artworks: Artwork[] = [
+  // Existing approved artworks
   {
     id: '1',
-    title: 'Whispers of the Forest',
-    artistId: '1',
+    sellerId: '1',
     artistName: 'Eleanor Vance',
-    imageUrl: 'https://picsum.photos/seed/art1/600/800',
-    imageHint: 'ethereal landscape',
-    year: 2023,
+    title: 'Whispers of the Forest',
+    description: 'A captivating piece that captures the serene and mystical atmosphere of a forest at dawn.',
+    images: [{ url: 'https://picsum.photos/seed/art1/600/800', hint: 'ethereal landscape' }],
     medium: 'Oil on Canvas',
     style: 'Abstract',
+    dimensions: '36x48in',
+    year: 2023,
     price: 4500,
-    description: 'A captivating piece that captures the serene and mystical atmosphere of a forest at dawn.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['nature', 'landscape', 'serene'],
+    createdAt: '2023-01-15T14:30:00Z',
   },
   {
     id: '2',
-    title: 'Industrial Heart',
-    artistId: '2',
+    sellerId: '2',
     artistName: 'Marcus Thorne',
-    imageUrl: 'https://picsum.photos/seed/art2/600/600',
-    imageHint: 'metal sculpture',
-    year: 2022,
+    title: 'Industrial Heart',
+    description: 'A massive heart-shaped sculpture forged from industrial steel, representing the resilience of nature.',
+    images: [{ url: 'https://picsum.photos/seed/art2/600/600', hint: 'metal sculpture' }],
     medium: 'Reclaimed Steel',
     style: 'Sculpture',
+    dimensions: '72x72x24in',
+    year: 2022,
     price: 12000,
-    description: 'A massive heart-shaped sculpture forged from industrial steel, representing the resilience of nature.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['industrial', 'sculpture', 'metalwork'],
+    createdAt: '2022-11-20T11:00:00Z',
   },
-  {
+    {
     id: '3',
-    title: 'Digital Echo',
-    artistId: '3',
+    sellerId: '3',
     artistName: 'Clara Chen',
-    imageUrl: 'https://picsum.photos/seed/art3/600/900',
-    imageHint: 'surreal portrait',
-    year: 2024,
+    title: 'Digital Echo',
+    description: 'A hauntingly beautiful portrait that explores the fragmentation of identity in the online world.',
+    images: [{ url: 'https://picsum.photos/seed/art3/600/900', hint: 'surreal portrait' }],
     medium: 'Digital Photography',
     style: 'Surrealism',
+    dimensions: '24x36in',
+    year: 2024,
     price: 2800,
-    description: 'A hauntingly beautiful portrait that explores the fragmentation of identity in the online world.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['portrait', 'digital', 'identity'],
+    createdAt: '2024-02-10T18:00:00Z',
   },
   {
     id: '4',
-    title: 'Coastal Reverie',
-    artistId: '1',
+    sellerId: '1',
     artistName: 'Eleanor Vance',
-    imageUrl: 'https://picsum.photos/seed/art4/800/600',
-    imageHint: 'coastal painting',
-    year: 2022,
+    title: 'Coastal Reverie',
+    description: 'An impressionistic view of a coastline shrouded in mist, evoking a sense of peace and nostalgia.',
+    images: [{ url: 'https://picsum.photos/seed/art4/800/600', hint: 'coastal painting' }],
     medium: 'Oil and Cold Wax',
     style: 'Impressionism',
+    dimensions: '30x40in',
+    year: 2022,
     price: 5200,
-    description: 'An impressionistic view of a coastline shrouded in mist, evoking a sense of peace and nostalgia.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['coastline', 'impressionism', 'mist'],
+    createdAt: '2022-08-05T09:20:00Z',
   },
   {
     id: '5',
-    title: 'Fading Signal',
-    artistId: '3',
+    sellerId: '3',
     artistName: 'Clara Chen',
-    imageUrl: 'https://picsum.photos/seed/art5/600/750',
-    imageHint: 'glitch art',
-    year: 2023,
+    title: 'Fading Signal',
+    description: 'A surreal composition that uses glitch art aesthetics to comment on the decay of digital information.',
+    images: [{ url: 'https://picsum.photos/seed/art5/600/750', hint: 'glitch art' }],
     medium: 'Giclée Print',
     style: 'Surrealism',
+    dimensions: '20x25in',
+    year: 2023,
     price: 1900,
-    description: 'A surreal composition that uses glitch art aesthetics to comment on the decay of digital information.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['glitch', 'digital', 'surreal'],
+    createdAt: '2023-05-12T21:45:00Z',
   },
   {
     id: '6',
-    title: 'Urban Phoenix',
-    artistId: '2',
+    sellerId: '2',
     artistName: 'Marcus Thorne',
-    imageUrl: 'https://picsum.photos/seed/art6/700/700',
-    imageHint: 'abstract sculpture',
-    year: 2021,
+    title: 'Urban Phoenix',
+    description: 'A dynamic sculpture of a phoenix rising, crafted from salvaged bronze pipes and gears.',
+    images: [{ url: 'https://picsum.photos/seed/art6/700/700', hint: 'abstract sculpture' }],
     medium: 'Welded Bronze',
     style: 'Sculpture',
+    dimensions: '48x48x12in',
+    year: 2021,
     price: 18500,
-    description: 'A dynamic sculpture of a phoenix rising, crafted from salvaged bronze pipes and gears.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['sculpture', 'urban', 'phoenix'],
+    createdAt: '2021-09-30T13:10:00Z',
   },
   {
     id: '7',
-    title: 'Crimson Tide',
-    artistId: '1',
+    sellerId: '1',
     artistName: 'Eleanor Vance',
-    imageUrl: 'https://picsum.photos/seed/art7/900/600',
-    imageHint: 'abstract seascape',
-    year: 2024,
+    title: 'Crimson Tide',
+    description: 'A powerful abstract seascape dominated by deep reds and blacks, capturing the raw energy of the ocean.',
+    images: [{ url: 'https://picsum.photos/seed/art7/900/600', hint: 'abstract seascape' }],
     medium: 'Acrylic on Canvas',
     style: 'Abstract',
+    dimensions: '40x60in',
+    year: 2024,
     price: 6100,
-    description: 'A powerful abstract seascape dominated by deep reds and blacks, capturing the raw energy of the ocean.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['abstract', 'seascape', 'ocean'],
+    createdAt: '2024-03-22T16:05:00Z',
   },
   {
     id: '8',
-    title: 'The Sentinel',
-    artistId: '2',
+    sellerId: '2',
     artistName: 'Marcus Thorne',
-    imageUrl: 'https://picsum.photos/seed/art8/600/1000',
-    imageHint: 'tall sculpture',
-    year: 2020,
+    title: 'The Sentinel',
+    description: 'A towering figure made of cast iron and weathered wood, standing as a silent guardian.',
+    images: [{ url: 'https://picsum.photos/seed/art8/600/1000', hint: 'tall sculpture' }],
     medium: 'Cast Iron and Wood',
     style: 'Sculpture',
+    dimensions: '24x96x24in',
+    year: 2020,
     price: 25000,
-    description: 'A towering figure made of cast iron and weathered wood, standing as a silent guardian.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['sculpture', 'guardian', 'figurative'],
+    createdAt: '2020-07-18T10:00:00Z',
   },
   {
     id: '9',
-    title: 'City of Glass',
-    artistId: '3',
+    sellerId: '3',
     artistName: 'Clara Chen',
-    imageUrl: 'https://picsum.photos/seed/art9/700/800',
-    imageHint: 'cityscape photography',
-    year: 2023,
+    title: 'City of Glass',
+    description: 'A futuristic cityscape captured through a pane of rain-streaked glass, blending the real and the reflected.',
+    images: [{ url: 'https://picsum.photos/seed/art9/700/800', hint: 'cityscape photography' }],
     medium: 'Digital Photography',
     style: 'Futurism',
+    dimensions: '28x35in',
+    year: 2023,
     price: 3200,
-    description: 'A futuristic cityscape captured through a pane of rain-streaked glass, blending the real and the reflected.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['cityscape', 'futurism', 'reflection'],
+    createdAt: '2023-10-01T19:55:00Z',
   },
   {
     id: '10',
-    title: 'Forgotten Melody',
-    artistId: '1',
+    sellerId: '1',
     artistName: 'Eleanor Vance',
-    imageUrl: 'https://picsum.photos/seed/art10/800/800',
-    imageHint: 'abstract music',
-    year: 2021,
+    title: 'Forgotten Melody',
+    description: 'An abstract piece that visualizes the fading notes of a half-remembered song using layered textures and colors.',
+    images: [{ url: 'https://picsum.photos/seed/art10/800/800', hint: 'abstract music' }],
     medium: 'Mixed Media',
     style: 'Abstract',
+    dimensions: '30x30in',
+    year: 2021,
     price: 4800,
-    description: 'An abstract piece that visualizes the fading notes of a half-remembered song using layered textures and colors.',
+    currency: 'USD',
+    status: 'active',
+    inventoryCount: 1,
+    tags: ['abstract', 'music', 'texture'],
+    createdAt: '2021-04-11T12:00:00Z',
   },
-  {
-    id: '11',
-    title: 'The Alchemist\'s Dream',
-    artistId: '2',
-    artistName: 'Marcus Thorne',
-    imageUrl: 'https://picsum.photos/seed/art11/650/850',
-    imageHint: 'kinetic sculpture',
-    year: 2022,
-    medium: 'Copper and Brass',
-    style: 'Kinetic Sculpture',
-    price: 22000,
-    description: 'A complex, moving sculpture of interlocking gears and spheres that represents the search for knowledge.',
-  },
-  {
-    id: '12',
-    title: 'Neon Bloom',
-    artistId: '3',
+];
+
+let pendingArtworks: Artwork[] = [
+    {
+    id: 'p1',
+    sellerId: '3',
     artistName: 'Clara Chen',
-    imageUrl: 'https://picsum.photos/seed/art12/750/750',
-    imageHint: 'neon flower',
-    year: 2024,
+    title: 'Neon Bloom',
+    description: 'A vibrant digital painting of a flower blooming in a dystopian, neon-lit city.',
+    images: [{ url: 'https://picsum.photos/seed/art12/750/750', hint: 'neon flower' }],
     medium: 'Digital Art',
     style: 'Cyberpunk',
+    dimensions: '30x30in',
+    year: 2024,
     price: 2100,
-    description: 'A vibrant digital painting of a flower blooming in a dystopian, neon-lit city.',
+    currency: 'USD',
+    status: 'pending',
+    inventoryCount: 1,
+    tags: ['cyberpunk', 'neon', 'flower'],
+    createdAt: '2024-05-20T10:00:00Z',
   },
   {
-    id: '13',
-    title: 'Moment of Solitude',
-    artistId: '1',
-    artistName: 'Eleanor Vance',
-    imageUrl: 'https://picsum.photos/seed/art13/600/800',
-    imageHint: 'serene painting',
-    year: 2023,
-    medium: 'Watercolor on Paper',
-    style: 'Minimalism',
-    price: 3000,
-    description: 'A minimalist watercolor painting depicting a single figure looking out over a calm lake.',
-  },
-  {
-    id: '14',
-    title: 'Steel Leviathan',
-    artistId: '2',
+    id: 'p2',
+    sellerId: '2',
     artistName: 'Marcus Thorne',
-    imageUrl: 'https://picsum.photos/seed/art14/900/700',
-    imageHint: 'large sculpture',
-    year: 2021,
-    medium: 'Reclaimed I-Beams',
-    style: 'Sculpture',
-    price: 35000,
-    description: 'An immense, whale-like form constructed from reclaimed construction I-beams, commenting on urban decay.',
-  },
-  {
-    id: '15',
-    title: 'Pixelated Memories',
-    artistId: '3',
-    artistName: 'Clara Chen',
-    imageUrl: 'https://picsum.photos/seed/art15/800/600',
-    imageHint: 'pixelated art',
-    year: 2022,
-    medium: 'Digital collage',
-    style: 'Abstract',
-    price: 1600,
-    description: 'A collage of fragmented, pixelated images that explores how technology shapes our collective memory.',
+    title: 'Kinetic Dream',
+    description: 'A complex, moving sculpture of interlocking gears that represents the passage of time.',
+    images: [{ url: 'https://picsum.photos/seed/art11/650/850', hint: 'kinetic sculpture' }],
+    medium: 'Copper and Brass',
+    style: 'Kinetic Sculpture',
+    dimensions: '20x40x20in',
+    year: 2023,
+    price: 22000,
+    currency: 'USD',
+    status: 'pending',
+    inventoryCount: 1,
+    tags: ['kinetic', 'sculpture', 'time'],
+    createdAt: '2024-05-21T14:30:00Z',
   },
 ];
 
 // Simulate API calls
-export const getArtworks = async (): Promise<Artwork[]> => {
-  return new Promise(resolve => setTimeout(() => resolve(artworks), 50));
+export const getArtworks = async (status: ArtworkStatus = 'active'): Promise<Artwork[]> => {
+  return new Promise(resolve => setTimeout(() => resolve(artworks.filter(art => art.status === status)), 50));
+};
+
+export const getPendingArtworks = async (): Promise<Artwork[]> => {
+  return new Promise(resolve => setTimeout(() => resolve(pendingArtworks), 50));
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
-  return new Promise(resolve => setTimeout(() => resolve(artworks.find(art => art.id === id)), 50));
+    const allArtworks = [...artworks, ...pendingArtworks];
+  return new Promise(resolve => setTimeout(() => resolve(allArtworks.find(art => art.id === id)), 50));
 };
 
 export const getArtists = async (): Promise<Artist[]> => {
@@ -251,14 +297,57 @@ export const getArtistById = async (id: string): Promise<Artist | undefined> => 
 };
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
-    return new Promise(resolve => setTimeout(() => resolve(artworks.filter(art => art.artistId === artistId)), 50));
+    const activeArtworks = artworks.filter(art => art.status === 'active');
+    return new Promise(resolve => setTimeout(() => resolve(activeArtworks.filter(art => art.sellerId === artistId)), 50));
 };
 
-export const addArtwork = async (artwork: Artwork): Promise<Artwork> => {
+// This function now adds to the pending list
+export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
   return new Promise(resolve => {
     setTimeout(() => {
-      artworks = [artwork, ...artworks];
-      resolve(artwork);
+      const newArtwork: Artwork = {
+        ...artworkData,
+        id: `p${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        status: 'pending'
+      };
+      pendingArtworks = [newArtwork, ...pendingArtworks];
+      console.log("New artwork submitted for review: ", newArtwork);
+      console.log("Current pending artworks: ", pendingArtworks);
+      resolve(newArtwork);
     }, 50);
   });
+};
+
+export const approveArtwork = async (id: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
+            if (artworkIndex > -1) {
+                const [artworkToApprove] = pendingArtworks.splice(artworkIndex, 1);
+                artworkToApprove.status = 'active';
+                artworks.unshift(artworkToAprove);
+                resolve();
+            } else {
+                reject(new Error("Artwork not found in pending list."));
+            }
+        }, 50);
+    });
+};
+
+export const rejectArtwork = async (id: string): Promise<void> => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
+             if (artworkIndex > -1) {
+                const [artworkToReject] = pendingArtworks.splice(artworkIndex, 1);
+                artworkToReject.status = 'rejected';
+                // Optionally, we could move it to a 'rejected' list
+                console.log("Rejected artwork: ", artworkToReject);
+                resolve();
+            } else {
+                reject(new Error("Artwork not found in pending list."));
+            }
+        }, 50);
+    });
 };

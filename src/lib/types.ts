@@ -1,20 +1,29 @@
+
+export type ArtworkStatus = 'pending' | 'active' | 'sold' | 'rejected';
+
 export interface Artwork {
   id: string;
+  sellerId: string;
   title: string;
-  artistId: string;
-  artistName: string;
-  imageUrl: string;
-  year: number;
+  description: string;
+  images: { url: string; hint: string }[];
   medium: string;
   style: string;
+  dimensions: string;
+  year: number;
   price: number;
-  description: string;
-  imageHint: string;
+  currency: 'USD';
+  status: ArtworkStatus;
+  inventoryCount: number;
+  tags: string[];
+  createdAt: string;
+  artistName: string; // From SellerProfile
 }
 
 export interface Artist {
-  id: string;
-  name: string;
+  id: string; // This is the sellerId
+  userId: string;
+  name: string; // displayName
   bio: string;
   imageUrl: string;
   imageHint: string;
@@ -23,4 +32,8 @@ export interface Artist {
     instagram?: string;
     website?: string;
   };
+  verified: boolean;
+  kycStatus: 'pending' | 'approved' | 'rejected';
+  location: string;
+  rating: number;
 }

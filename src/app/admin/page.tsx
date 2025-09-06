@@ -145,9 +145,9 @@ export default function AdminPage() {
                       disabled={updatingId === artwork.id}
                     >
                       {updatingId === artwork.id ? (
-                        <Loader2 className="animate-spin" />
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
-                        <X />
+                        <X className="mr-2 h-4 w-4" />
                       )}
                       Reject
                     </Button>
@@ -157,9 +157,9 @@ export default function AdminPage() {
                       disabled={updatingId === artwork.id}
                     >
                       {updatingId === artwork.id ? (
-                        <Loader2 className="animate-spin" />
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
-                        <Check />
+                        <Check className="mr-2 h-4 w-4" />
                       )}
                       Approve
                     </Button>

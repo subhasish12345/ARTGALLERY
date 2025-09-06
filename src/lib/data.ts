@@ -280,7 +280,8 @@ export const getArtworks = async (status: ArtworkStatus = 'active'): Promise<Art
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
-  return new Promise(resolve => setTimeout(() => resolve(pendingArtworks), 50));
+  // Return a copy to prevent direct modification of the original array from client-side logic.
+  return new Promise(resolve => setTimeout(() => resolve([...pendingArtworks]), 50));
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
@@ -340,10 +341,8 @@ export const rejectArtwork = async (id: string): Promise<void> => {
         setTimeout(() => {
             const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
              if (artworkIndex > -1) {
-                const [artworkToReject] = pendingArtworks.splice(artworkIndex, 1);
-                artworkToReject.status = 'rejected';
-                // Optionally, we could move it to a 'rejected' list
-                console.log("Rejected artwork: ", artworkToReject);
+                pendingArtworks.splice(artworkIndex, 1);
+                // The artwork is now removed from the pending list and not added anywhere else.
                 resolve();
             } else {
                 reject(new Error("Artwork not found in pending list."));

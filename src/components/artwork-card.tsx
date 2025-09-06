@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Artwork } from '@/lib/types';
@@ -9,16 +10,16 @@ interface ArtworkCardProps {
 
 export function ArtworkCard({ artwork }: ArtworkCardProps) {
   return (
-    <Link href={`/artwork/${artwork.id}`}>
-      <Card className="overflow-hidden transition-shadow duration-300 hover:shadow-xl h-full flex flex-col">
+    <Link href={`/artwork/${artwork.id}`} className="group block">
+      <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-2 h-full flex flex-col">
         <CardContent className="p-0 flex-grow">
-          <div className="relative aspect-[3/4] w-full">
+          <div className="relative aspect-[3/4] w-full overflow-hidden">
             <Image
               src={artwork.imageUrl}
               alt={artwork.title}
               fill
               style={{objectFit:"cover"}}
-              className="transition-transform duration-300 group-hover:scale-105"
+              className="transition-transform duration-500 group-hover:scale-110"
               data-ai-hint={artwork.imageHint}
             />
           </div>

@@ -4,7 +4,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Artwork } from '@/lib/types';
 
-interface CartItem extends Artwork {
+export interface CartItem extends Artwork {
   quantity: number;
 }
 

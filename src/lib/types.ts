@@ -37,3 +37,24 @@ export interface Artist {
   location: string;
   rating: number;
 }
+
+export type DeliveryStatus = 'placed' | 'shipped' | 'out for delivery' | 'delivered';
+
+export interface OrderItem {
+    artworkId: string;
+    title: string;
+    price: number;
+    imageUrl: string;
+}
+
+export interface Order {
+    id: string;
+    orderId: string;
+    trackingId: string;
+    userId: string;
+    items: OrderItem[];
+    totalAmount: number;
+    paymentStatus: 'success' | 'failed';
+    deliveryStatus: DeliveryStatus;
+    orderDate: string;
+}

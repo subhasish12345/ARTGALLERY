@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/hooks/use-cart";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { Trash2, ShoppingCart } from "lucide-react";
 export default function CartPage() {
   const { items, removeItem, totalPrice } = useCart();
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleRemoveItem = (id: string, title: string) => {
     removeItem(id);
@@ -27,6 +29,14 @@ export default function CartPage() {
       description: `"${title}" has been removed from your cart.`,
     });
   };
+
+  const handleCheckout = () => {
+    const checkoutParams = new URLSearchParams({
+        items: JSON.stringify(items),
+        total: totalPrice.toString(),
+    });
+    router.push(`/checkout?${checkoutParams.toString()}`);
+  }
 
   // Placeholder for shipping, can be made more dynamic later
   const shippingCost = items.length > 0 ? 50 : 0;
@@ -105,8 +115,8 @@ export default function CartPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                <Button asChild className="w-full" size="lg">
-                  <Link href="/checkout">Proceed to Checkout</Link>
+                <Button onClick={handleCheckout} className="w-full" size="lg">
+                  Proceed to Checkout
                 </Button>
               </CardFooter>
             </Card>
@@ -116,3 +126,4 @@ export default function CartPage() {
     </div>
   );
 }
+

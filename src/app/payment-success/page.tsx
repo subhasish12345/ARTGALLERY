@@ -58,7 +58,7 @@ function SuccessContent() {
                             <span className="font-semibold text-muted-foreground">Tracking ID</span>
                              <div className="flex items-center gap-2">
                                 <span className="font-mono text-accent">{trackingId}</span>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyTo_Clipboard(trackingId, 'Tracking ID')}>
+                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(trackingId, 'Tracking ID')}>
                                     <Copy className="h-4 w-4" />
                                 </Button>
                             </div>

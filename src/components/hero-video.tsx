@@ -25,7 +25,6 @@ const HeroVideo: React.FC = () => {
   return (
     <video
       ref={videoRef}
-      // This new URL is from a provider that allows direct embedding.
       src="https://assets.mixkit.co/videos/preview/mixkit-abstract-liquid-painting-34591-large.mp4"
       loop
       muted

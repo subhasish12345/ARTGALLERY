@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { getAllArtworksBySellerId, getArtistById } from '@/lib/data';
+import { getAllArtworksBySellerId, getArtistByUserId } from '@/lib/data';
 import type { Artwork, Artist } from '@/lib/types';
 import { AdminGuard } from '@/components/admin-guard'; // Using AdminGuard for now to protect the route
 import {
@@ -33,14 +33,12 @@ export default function SellerDashboardPage() {
         const fetchData = async () => {
             if (user) {
                 setLoading(true);
-                // For now, we find the artist profile based on the logged-in user's email.
-                // In a real app, you'd likely have a more direct mapping.
-                // We are fetching all artists and finding the one that matches the email.
-                const artists = await getArtistById('5'); // Placeholder for current user
-                setArtist(artists || null);
+                // Find the artist profile associated with the logged-in user's ID
+                const foundArtist = await getArtistByUserId(user.uid);
+                setArtist(foundArtist || null);
 
-                if (artists) {
-                    const sellerArtworks = await getAllArtworksBySellerId(artists.id);
+                if (foundArtist) {
+                    const sellerArtworks = await getAllArtworksBySellerId(foundArtist.id);
                     setArtworks(sellerArtworks);
                 }
                 setLoading(false);
@@ -118,7 +116,7 @@ export default function SellerDashboardPage() {
                                 <CardHeader>
                                     <CardTitle>Sales Analytics</CardTitle>
                                     <CardDescription>This feature is coming soon.</CardDescription>
-                                </CardHeader>
+                                </Header>
                                 <CardContent>
                                     <p>View your sales performance and trends.</p>
                                 </CardContent>
@@ -129,7 +127,7 @@ export default function SellerDashboardPage() {
                                 <CardHeader>
                                     <CardTitle>Payouts</CardTitle>
                                     <CardDescription>This feature is coming soon.</CardDescription>
-                                </CardHeader>
+                                </Header>
                                 <CardContent>
                                     <p>Manage your balance and request payouts.</p>
                                 </CardContent>

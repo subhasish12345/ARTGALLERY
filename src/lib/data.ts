@@ -52,6 +52,16 @@ export const getArtistById = async (id: string): Promise<Artist | undefined> => 
   }
 };
 
+export const getArtistByUserId = async (userId: string): Promise<Artist | undefined> => {
+    const q = query(artistsCollection, where("userId", "==", userId));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+        const doc = querySnapshot.docs[0];
+        return { id: doc.id, ...doc.data() } as Artist;
+    }
+    return undefined;
+}
+
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
     const q = query(artworksCollection, where("sellerId", "==", artistId), where("status", "==", "active"));
     const querySnapshot = await getDocs(q);

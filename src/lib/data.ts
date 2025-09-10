@@ -4,6 +4,253 @@ import { db } from './firebase';
 import type { Artist, Artwork, ArtworkStatus, Order } from './types';
 import type { CartItem } from '@/hooks/use-cart';
 
+// --- MOCK DATA ---
+
+const artists: Artist[] = [
+    {
+        id: '1',
+        userId: 'artist1@example.com',
+        name: 'Isabella Rossi',
+        bio: 'An Italian painter known for her vibrant and emotional landscapes. Her work explores the relationship between nature and memory.',
+        imageUrl: 'https://picsum.photos/seed/artist1/512/512',
+        imageHint: 'woman portrait',
+        socials: {
+            twitter: 'https://twitter.com/isabellarossi',
+            instagram: 'https://instagram.com/isabellarossi',
+            website: 'https://isabellarossi.com'
+        },
+        verified: true,
+        kycStatus: 'approved',
+        location: 'Florence, Italy',
+        rating: 4.9
+    },
+    {
+        id: '2',
+        userId: 'artist2@example.com',
+        name: 'Kenji Tanaka',
+        bio: 'A Japanese sculptor who works with wood and metal to create minimalist forms. His art is deeply influenced by Zen philosophy.',
+        imageUrl: 'https://picsum.photos/seed/artist2/512/512',
+        imageHint: 'man portrait',
+        socials: {
+            instagram: 'https://instagram.com/kenjitanaka',
+        },
+        verified: true,
+        kycStatus: 'approved',
+        location: 'Kyoto, Japan',
+        rating: 4.8
+    },
+    {
+        id: '3',
+        userId: 'artist3@example.com',
+        name: 'Chloe Dubois',
+        bio: 'A French photographer capturing the candid moments of urban life. Her black and white photography tells compelling stories.',
+        imageUrl: 'https://picsum.photos/seed/artist3/512/512',
+        imageHint: 'woman face',
+        socials: {
+            website: 'https://chloedubois.com'
+        },
+        verified: false,
+        kycStatus: 'pending',
+        location: 'Paris, France',
+        rating: 4.7
+    },
+    {
+        id: '4',
+        userId: 'Aarav Sharma',
+        name: 'Aarav Sharma',
+        bio: 'An Indian street artist whose murals are a commentary on social issues. He uses a blend of traditional motifs and modern graffiti.',
+        imageUrl: 'https://picsum.photos/seed/artist4/512/512',
+        imageHint: 'man face',
+        socials: {},
+        verified: true,
+        kycStatus: 'approved',
+        location: 'Mumbai, India',
+        rating: 4.8
+    },
+    {
+        id: '5',
+        userId: 'sadmisn@gmail.com',
+        name: 'Admin Artist',
+        bio: 'The administrative account for ArtVista, also a talented digital artist exploring the frontiers of generative art.',
+        imageUrl: 'https://picsum.photos/seed/artist5/512/512',
+        imageHint: 'abstract person',
+        socials: {},
+        verified: true,
+        kycStatus: 'approved',
+        location: 'Digital Realm',
+        rating: 5.0
+    }
+];
+
+let artworks: Artwork[] = [
+    {
+        id: '1',
+        sellerId: '1',
+        title: 'Tuscan Sunset',
+        description: 'A breathtaking oil painting capturing the warm hues of a sunset over the Tuscan hills.',
+        images: [{ url: 'https://picsum.photos/seed/art1/600/800', hint: 'landscape painting' }],
+        medium: 'Oil on Canvas',
+        style: 'Impressionism',
+        dimensions: '36x24in',
+        year: 2022,
+        price: 2500,
+        currency: 'USD',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['landscape', 'sunset', 'impressionism', 'italy'],
+        createdAt: '2023-10-26T10:00:00Z',
+        artistName: 'Isabella Rossi'
+    },
+    {
+        id: '2',
+        sellerId: '2',
+        title: 'Komorebi',
+        description: 'A delicate wood sculpture representing the Japanese concept of "sunlight filtering through trees".',
+        images: [{ url: 'https://picsum.photos/seed/art2/600/800', hint: 'wood sculpture' }],
+        medium: 'Sculpture',
+        style: 'Minimalism',
+        dimensions: '12x12x30in',
+        year: 2021,
+        price: 4800,
+        currency: 'USD',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['sculpture', 'wood', 'minimalist', 'zen'],
+        createdAt: '2023-10-25T11:00:00Z',
+        artistName: 'Kenji Tanaka'
+    },
+    {
+        id: '3',
+        sellerId: '1',
+        title: 'Venetian Canal',
+        description: 'A vibrant watercolor piece depicting the quiet beauty of a lesser-known Venetian canal.',
+        images: [{ url: 'https://picsum.photos/seed/art3/600/800', hint: 'canal painting' }],
+        medium: 'Watercolor',
+        style: 'Realism',
+        dimensions: '18x12in',
+        year: 2023,
+        price: 1200,
+        currency: 'USD',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['venice', 'watercolor', 'realism', 'cityscape'],
+        createdAt: '2023-10-24T12:00:00Z',
+        artistName: 'Isabella Rossi'
+    },
+    {
+        id: '4',
+        sellerId: '3',
+        title: 'The Commuter',
+        description: 'A stark black and white photograph of a lone figure on a moving subway train in Paris.',
+        images: [{ url: 'https://picsum.photos/seed/art4/600/800', hint: 'black white photo' }],
+        medium: 'Photography',
+        style: 'Surrealism',
+        dimensions: '20x30in',
+        year: 2020,
+        price: 850,
+        currency: 'USD',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['photography', 'bnw', 'paris', 'urban'],
+        createdAt: '2023-10-23T13:00:00Z',
+        artistName: 'Chloe Dubois'
+    },
+    {
+        id: '5',
+        sellerId: '4',
+        title: 'Colors of Dharavi',
+        description: 'A dynamic graffiti piece capturing the resilience and spirit of the people of Dharavi, Mumbai.',
+        images: [{ url: 'https://picsum.photos/seed/art5/800/600', hint: 'street art' }],
+        medium: 'Mixed Media',
+        style: 'Pop Art',
+        dimensions: '48x72in',
+        year: 2023,
+        price: 3200,
+        currency: 'INR',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['street art', 'graffiti', 'mumbai', 'social'],
+        createdAt: '2023-10-22T14:00:00Z',
+        artistName: 'Aarav Sharma'
+    },
+    {
+        id: '6',
+        sellerId: '2',
+        title: 'Silent Form',
+        description: 'A polished metal sculpture that plays with light and shadow, evoking a sense of calm and introspection.',
+        images: [{ url: 'https://picsum.photos/seed/art6/600/800', hint: 'metal sculpture' }],
+        medium: 'Sculpture',
+        style: 'Abstract',
+        dimensions: '20x20x20in',
+        year: 2022,
+        price: 6500,
+        currency: 'USD',
+        status: 'sold',
+        inventoryCount: 0,
+        tags: ['sculpture', 'metal', 'abstract', 'modern'],
+        createdAt: '2023-10-21T15:00:00Z',
+        artistName: 'Kenji Tanaka'
+    },
+    {
+        id: '7',
+        sellerId: '5',
+        title: 'Digital Dreamscape',
+        description: 'A generative piece of art created with algorithms, exploring the themes of memory and technology.',
+        images: [{ url: 'https://picsum.photos/seed/art7/800/600', hint: 'digital abstract' }],
+        medium: 'Digital Art',
+        style: 'Futurism',
+        dimensions: 'N/A',
+        year: 2023,
+        price: 1500,
+        currency: 'EUR',
+        status: 'active',
+        inventoryCount: 1,
+        tags: ['digital', 'generative', 'abstract', 'futurism'],
+        createdAt: '2023-10-20T16:00:00Z',
+        artistName: 'Admin Artist'
+    }
+];
+
+let pendingArtworks: Artwork[] = [
+  {
+    id: 'p1',
+    sellerId: '3',
+    artistName: 'Chloe Dubois',
+    title: 'Midnight Diner',
+    description: 'A candid shot of a late-night diner in a deserted street, capturing a moment of solitude.',
+    images: [{url: 'https://picsum.photos/seed/pending1/800/600', hint: 'diner photo'}],
+    price: 450,
+    medium: 'Photography',
+    style: 'Realism',
+    dimensions: '16x20in',
+    year: 2023,
+    currency: 'USD',
+    status: 'pending',
+    inventoryCount: 1,
+    tags: ['photography', 'urban', 'night'],
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'p2',
+    sellerId: '4',
+    artistName: 'Aarav Sharma',
+    title: 'The Weaver',
+    description: 'A sketch capturing the focused expression of a traditional weaver at his loom.',
+    images: [{url: 'https://picsum.photos/seed/pending2/600/800', hint: 'man sketch'}],
+    price: 9500,
+    medium: 'Sketch',
+    style: 'Realism',
+    dimensions: '11x14in',
+    year: 2023,
+    currency: 'INR',
+    status: 'pending',
+    inventoryCount: 1,
+    tags: ['sketch', 'portrait', 'traditional'],
+    createdAt: new Date().toISOString(),
+  },
+];
+
+
 // Define collection references
 const artistsCollection = collection(db, 'artists');
 const artworksCollection = collection(db, 'artworks');
@@ -11,101 +258,78 @@ const ordersCollection = collection(db, 'orders');
 
 // Simulate API calls
 export const getArtworks = async (status: ArtworkStatus = 'active'): Promise<Artwork[]> => {
-    const q = query(artworksCollection, where("status", "==", status));
-    const querySnapshot = await getDocs(q);
-    const artworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Artwork));
-    return artworks;
+    return artworks.filter(art => art.status === status);
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
-  const q = query(artworksCollection, where("status", "==", 'pending'));
-  const querySnapshot = await getDocs(q);
-  const artworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Artwork));
-  return artworks;
+  return pendingArtworks;
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
-  const docRef = doc(db, "artworks", id);
-  const docSnap = await getDoc(docRef);
-
-  if (docSnap.exists()) {
-    return { id: docSnap.id, ...docSnap.data() } as Artwork;
-  } else {
-    return undefined;
-  }
+  return artworks.find(art => art.id === id) || pendingArtworks.find(art => art.id === id);
 };
 
 export const getArtists = async (): Promise<Artist[]> => {
-    const querySnapshot = await getDocs(artistsCollection);
-    const artists = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Artist));
     return artists;
 };
 
 export const getArtistById = async (id: string): Promise<Artist | undefined> => {
-  const docRef = doc(db, "artists", id);
-  const docSnap = await getDoc(docRef);
-
-  if (docSnap.exists()) {
-    return { id: docSnap.id, ...docSnap.data() } as Artist;
-  } else {
-    return undefined;
-  }
+  return artists.find(artist => artist.id === id);
 };
 
 export const getArtistByUserId = async (userId: string): Promise<Artist | undefined> => {
-    const q = query(artistsCollection, where("userId", "==", userId));
-    const querySnapshot = await getDocs(q);
-    if (!querySnapshot.empty) {
-        const doc = querySnapshot.docs[0];
-        return { id: doc.id, ...doc.data() } as Artist;
-    }
-    return undefined;
+    return artists.find(artist => artist.userId === userId);
 }
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
-    const q = query(artworksCollection, where("sellerId", "==", artistId), where("status", "==", "active"));
-    const querySnapshot = await getDocs(q);
-    const artworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Artwork));
-    return artworks;
+    return artworks.filter(art => art.sellerId === artistId && art.status === 'active');
 };
 
 export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwork[]> => {
-    const q = query(artworksCollection, where("sellerId", "==", sellerId));
-    const querySnapshot = await getDocs(q);
-    const artworks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Artwork));
-    return artworks;
+    const allUserArtworks = artworks.filter(art => art.sellerId === sellerId);
+    const allPendingArtworks = pendingArtworks.filter(art => art.sellerId === sellerId);
+    return [...allUserArtworks, ...allPendingArtworks];
 };
 
 export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
-  const newArtworkRef = await addDoc(artworksCollection, {
-    ...artworkData,
-    createdAt: new Date().toISOString(),
-    status: 'pending'
-  });
-
-  return {
-    ...artworkData,
-    id: newArtworkRef.id,
-    createdAt: new Date().toISOString(),
-    status: 'pending'
-  };
+    const newArtwork: Artwork = {
+        ...artworkData,
+        id: `new-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+    };
+    pendingArtworks.push(newArtwork);
+    console.log("New artwork submitted for review:", newArtwork);
+    return newArtwork;
 };
 
 export const approveArtwork = async (id: string): Promise<void> => {
-    const artworkRef = doc(db, "artworks", id);
-    await updateDoc(artworkRef, { status: 'active' });
+    const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
+    if (artworkIndex > -1) {
+        const [approvedArtwork] = pendingArtworks.splice(artworkIndex, 1);
+        approvedArtwork.status = 'active';
+        artworks.push(approvedArtwork);
+        console.log("Artwork approved:", approvedArtwork);
+    }
 };
 
 export const rejectArtwork = async (id: string): Promise<void> => {
-    const artworkRef = doc(db, "artworks", id);
-    await updateDoc(artworkRef, { status: 'rejected' });
+    const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
+    if (artworkIndex > -1) {
+        const [rejectedArtwork] = pendingArtworks.splice(artworkIndex, 1);
+        rejectedArtwork.status = 'rejected';
+        // You might want to move it to a different list or just remove it
+        artworks.push(rejectedArtwork); 
+        console.log("Artwork rejected:", rejectedArtwork);
+    }
 };
 
 export const createOrder = async (userId: string, items: CartItem[], total: number): Promise<Order> => {
     const orderId = `ORDER-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     const trackingId = `TRACK-${Math.random().toString(36).substr(2, 12).toUpperCase()}`;
     
-    const newOrder: Omit<Order, 'id'> = {
+    const newOrder: Order = {
+        id: `order-${Date.now()}`,
         orderId,
         trackingId,
         userId,
@@ -121,15 +345,15 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
         orderDate: new Date().toISOString(),
     };
 
-    const orderRef = await addDoc(ordersCollection, newOrder);
-
-    // After creating the order, update the status of the artworks to 'sold'
-    const batch = writeBatch(db);
+    // Simulate updating artwork status
     items.forEach(item => {
-        const artworkRef = doc(db, "artworks", item.id);
-        batch.update(artworkRef, { status: 'sold', inventoryCount: 0 });
+        const artwork = artworks.find(a => a.id === item.id);
+        if (artwork) {
+            artwork.status = 'sold';
+            artwork.inventoryCount = 0;
+        }
     });
-    await batch.commit();
 
-    return { ...newOrder, id: orderRef.id };
+    console.log("New order created:", newOrder);
+    return newOrder;
 }

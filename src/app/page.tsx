@@ -1,5 +1,5 @@
-
 import Link from 'next/link';
+import HeroVideo from '@/components/hero-video';
 import {
   Carousel,
   CarouselContent,
@@ -20,14 +20,7 @@ export default async function Home() {
     <div className="flex flex-col">
       <section className="relative flex h-[70vh] items-center justify-center w-full overflow-hidden text-white">
         <div className="absolute top-0 left-0 w-full h-full">
-            <video
-              src="https://videos.pexels.com/video-files/853875/853875-hd_1920_1080_25fps.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover brightness-50"
-            />
+            <HeroVideo />
         </div>
         <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center w-full">
           <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>

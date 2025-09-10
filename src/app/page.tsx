@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import {
   Carousel,
@@ -19,7 +20,7 @@ export default async function Home() {
     <div className="flex flex-col">
       <section className="relative h-[70vh] w-full text-white">
         <video
-          src="https://videos.pexels.com/video-files/853875/853875-hd_1920_1080_25fps.mp4"
+          src="https://videos.pexels.com/video-files/3254011/3254011-4k.mp4"
           autoPlay
           loop
           muted

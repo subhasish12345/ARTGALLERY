@@ -21,7 +21,7 @@ export default async function Home() {
       <section className="relative flex h-[70vh] items-center justify-center w-full overflow-hidden text-white">
         <div className="absolute top-0 left-0 w-full h-full">
             <video
-              src="https://videos.pexels.com/video-files/3254011/3254011-4k.mp4"
+              src="https://videos.pexels.com/video-files/853875/853875-hd_1920_1080_25fps.mp4"
               autoPlay
               loop
               muted

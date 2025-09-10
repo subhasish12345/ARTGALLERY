@@ -18,6 +18,7 @@ export function ArtworkCard({ artwork }: ArtworkCardProps) {
               src={artwork.images[0].url}
               alt={artwork.title}
               fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               style={{objectFit:"cover"}}
               className="transition-transform duration-500 group-hover:scale-110"
               data-ai-hint={artwork.images[0].hint}

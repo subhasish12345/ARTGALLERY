@@ -82,8 +82,7 @@ const artists: Artist[] = [
     }
 ];
 
-// Single source of truth for all artworks
-let allArtworks: Artwork[] = [
+const initialArtworks: Artwork[] = [
     {
         id: '1',
         sellerId: '1',
@@ -248,77 +247,106 @@ let allArtworks: Artwork[] = [
       },
 ];
 
+// --- PERSISTENT MOCK DATA STORE ---
 
-// Define collection references
-const artistsCollection = collection(db, 'artists');
-const artworksCollection = collection(db, 'artworks');
-const ordersCollection = collection(db, 'orders');
+// Use a global variable to store the mock database to persist across hot reloads in dev.
+// This is a common pattern for in-memory databases in a Node.js development environment.
+const globalWithDb = global as typeof global & {
+  _mockDb: { allArtworks: Artwork[] };
+};
+
+if (!globalWithDb._mockDb) {
+    globalWithDb._mockDb = {
+        // Deep copy the initial data to avoid modifying the original constant
+        allArtworks: JSON.parse(JSON.stringify(initialArtworks)) 
+    };
+}
+
+const dbInstance = globalWithDb._mockDb;
+
+// --- API FUNCTIONS ---
 
 // Simulate API calls
 export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> => {
+    await new Promise(resolve => setTimeout(resolve, 100)); // Simulate network delay
     if (status) {
-        return allArtworks.filter(art => art.status === status);
+        return dbInstance.allArtworks.filter(art => art.status === status);
     }
-    return allArtworks.filter(art => art.status === 'active' || art.status === 'sold');
+    return dbInstance.allArtworks.filter(art => art.status === 'active' || art.status === 'sold');
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
-  return allArtworks.filter(art => art.status === 'pending');
+  await new Promise(resolve => setTimeout(resolve, 100));
+  return dbInstance.allArtworks.filter(art => art.status === 'pending');
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
-  return allArtworks.find(art => art.id === id);
+  await new Promise(resolve => setTimeout(resolve, 100));
+  return dbInstance.allArtworks.find(art => art.id === id);
 };
 
 export const getArtists = async (): Promise<Artist[]> => {
+    await new Promise(resolve => setTimeout(resolve, 100));
     return artists;
 };
 
 export const getArtistById = async (id: string): Promise<Artist | undefined> => {
+  await new Promise(resolve => setTimeout(resolve, 100));
   return artists.find(artist => artist.id === id);
 };
 
 export const getArtistByUserId = async (userId: string): Promise<Artist | undefined> => {
+    await new Promise(resolve => setTimeout(resolve, 100));
     return artists.find(artist => artist.userId === userId);
 }
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
-    return allArtworks.filter(art => art.sellerId === artistId && art.status === 'active');
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return dbInstance.allArtworks.filter(art => art.sellerId === artistId && art.status === 'active');
 };
 
 export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwork[]> => {
-    return allArtworks.filter(art => art.sellerId === sellerId);
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return dbInstance.allArtworks.filter(art => art.sellerId === sellerId);
 };
 
 export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
+    await new Promise(resolve => setTimeout(resolve, 500));
     const newArtwork: Artwork = {
         ...artworkData,
         id: `new-${Date.now()}`,
         createdAt: new Date().toISOString(),
         status: 'pending',
     };
-    allArtworks.push(newArtwork);
+    dbInstance.allArtworks.push(newArtwork);
     console.log("New artwork submitted for review:", newArtwork);
     return newArtwork;
 };
 
 export const approveArtwork = async (id: string): Promise<void> => {
-    const artwork = allArtworks.find(art => art.id === id);
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const artwork = dbInstance.allArtworks.find(art => art.id === id);
     if (artwork) {
         artwork.status = 'active';
         console.log("Artwork approved:", artwork);
+    } else {
+        console.error(`Artwork with id ${id} not found for approval.`);
     }
 };
 
 export const rejectArtwork = async (id: string): Promise<void> => {
-    const artwork = allArtworks.find(art => art.id === id);
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const artwork = dbInstance.allArtworks.find(art => art.id === id);
     if (artwork) {
         artwork.status = 'rejected';
         console.log("Artwork rejected:", artwork);
+    } else {
+        console.error(`Artwork with id ${id} not found for rejection.`);
     }
 };
 
 export const createOrder = async (userId: string, items: CartItem[], total: number): Promise<Order> => {
+    await new Promise(resolve => setTimeout(resolve, 500));
     const orderId = `ORDER-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     const trackingId = `TRACK-${Math.random().toString(36).substr(2, 12).toUpperCase()}`;
     
@@ -341,7 +369,7 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
 
     // Simulate updating artwork status
     items.forEach(item => {
-        const artwork = allArtworks.find(a => a.id === item.id);
+        const artwork = dbInstance.allArtworks.find(a => a.id === item.id);
         if (artwork) {
             artwork.status = 'sold';
             artwork.inventoryCount = 0;
@@ -349,5 +377,6 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
     });
 
     console.log("New order created:", newOrder);
+    // In a real app, you would save the order to the database here.
     return newOrder;
 }

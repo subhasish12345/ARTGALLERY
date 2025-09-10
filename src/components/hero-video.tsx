@@ -25,13 +25,15 @@ const HeroVideo: React.FC = () => {
   return (
     <video
       ref={videoRef}
-      src="https://assets.mixkit.co/videos/preview/mixkit-abstract-liquid-painting-34591-large.mp4"
       loop
       muted
       playsInline
       autoPlay
       className="w-full h-full object-cover brightness-50"
-    />
+    >
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-liquid-painting-34591-large.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+    </video>
   );
 };
 

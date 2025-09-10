@@ -133,6 +133,7 @@ export default function AdminSubmissionsPage() {
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         style={{objectFit:"cover"}}
                         className="rounded-md"
+                        priority
                         data-ai-hint={artwork.images[0].hint}
                       />
                     </div>

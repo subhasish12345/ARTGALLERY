@@ -32,7 +32,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { submitArtwork } from "@/lib/data";
-import { Loader2, Send } from "lucide-react";
+import { generateArtDescription } from "@/ai/flows/generate-art-description";
+import { Loader2, Send, Wand2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -52,6 +53,7 @@ type ArtworkFormValues = z.infer<typeof artworkSchema>;
 
 export function AddArtworkForm() {
   const [loading, setLoading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -69,6 +71,36 @@ export function AddArtworkForm() {
       year: new Date().getFullYear(),
     },
   });
+
+  const handleGenerateDescription = async () => {
+    const title = form.getValues("title");
+    if (!title) {
+        toast({
+            variant: "destructive",
+            title: "Title Required",
+            description: "Please enter a title before generating a description.",
+        });
+        return;
+    }
+    setIsGenerating(true);
+    try {
+        const result = await generateArtDescription({ title });
+        form.setValue("description", result.description, { shouldValidate: true });
+        toast({
+            title: "Description Generated",
+            description: "The AI-powered description has been added.",
+        })
+    } catch (error) {
+        console.error(error);
+        toast({
+            variant: "destructive",
+            title: "Generation Failed",
+            description: "Could not generate a description at this time.",
+        });
+    } finally {
+        setIsGenerating(false);
+    }
+  };
 
   async function onSubmit(data: ArtworkFormValues) {
     if (!user || !user.displayName) {
@@ -143,15 +175,33 @@ export function AddArtworkForm() {
                 </FormItem>
               )}
             />
+            
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                   <div className="flex items-center justify-between">
+                    <FormLabel>Description</FormLabel>
+                    <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={handleGenerateDescription} 
+                        disabled={isGenerating || !form.watch('title')}
+                        className="text-accent hover:text-accent"
+                    >
+                      {isGenerating ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Wand2 className="mr-2 h-4 w-4" />
+                      )}
+                      Generate with AI
+                    </Button>
+                  </div>
                   <FormControl>
                     <Textarea
-                      placeholder="A brief description of the artwork..."
+                      placeholder="A brief description of the artwork, or generate one with AI."
                       {...field}
                     />
                   </FormControl>

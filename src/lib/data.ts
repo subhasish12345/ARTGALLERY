@@ -318,7 +318,7 @@ export const rejectArtwork = async (id: string): Promise<void> => {
     if (artworkIndex > -1) {
         const [rejectedArtwork] = pendingArtworks.splice(artworkIndex, 1);
         rejectedArtwork.status = 'rejected';
-        // You might want to move it to a different list or just remove it
+        // We add the rejected artwork to the main list so the seller can see the status.
         artworks.push(rejectedArtwork); 
         console.log("Artwork rejected:", rejectedArtwork);
     }
@@ -357,3 +357,5 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
     console.log("New order created:", newOrder);
     return newOrder;
 }
+
+    

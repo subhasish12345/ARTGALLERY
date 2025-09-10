@@ -18,16 +18,18 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative h-[70vh] w-full text-white">
-        <video
-          src="https://videos.pexels.com/video-files/3254011/3254011-4k.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute top-0 left-0 z-0 h-full w-full object-cover brightness-50"
-        />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center">
+      <section className="relative flex h-[70vh] items-center justify-center w-full overflow-hidden text-white">
+        <div className="absolute top-0 left-0 w-full h-full">
+            <video
+              src="https://videos.pexels.com/video-files/3254011/3254011-4k.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover brightness-50"
+            />
+        </div>
+        <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center w-full">
           <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>
           <p className="mt-4 max-w-2xl text-lg text-gray-200">
             Explore a world of creativity and find the perfect artwork that speaks to you.

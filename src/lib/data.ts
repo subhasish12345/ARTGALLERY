@@ -82,7 +82,8 @@ const artists: Artist[] = [
     }
 ];
 
-let artworks: Artwork[] = [
+// Single source of truth for all artworks
+let allArtworks: Artwork[] = [
     {
         id: '1',
         sellerId: '1',
@@ -208,46 +209,43 @@ let artworks: Artwork[] = [
         tags: ['digital', 'generative', 'abstract', 'futurism'],
         createdAt: '2023-10-20T16:00:00Z',
         artistName: 'Admin Artist'
-    }
-];
-
-let pendingArtworks: Artwork[] = [
-  {
-    id: 'p1',
-    sellerId: '3',
-    artistName: 'Chloe Dubois',
-    title: 'Midnight Diner',
-    description: 'A candid shot of a late-night diner in a deserted street, capturing a moment of solitude.',
-    images: [{url: 'https://picsum.photos/seed/pending1/800/600', hint: 'diner photo'}],
-    price: 450,
-    medium: 'Photography',
-    style: 'Realism',
-    dimensions: '16x20in',
-    year: 2023,
-    currency: 'USD',
-    status: 'pending',
-    inventoryCount: 1,
-    tags: ['photography', 'urban', 'night'],
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'p2',
-    sellerId: '4',
-    artistName: 'Aarav Sharma',
-    title: 'The Weaver',
-    description: 'A sketch capturing the focused expression of a traditional weaver at his loom.',
-    images: [{url: 'https://picsum.photos/seed/pending2/600/800', hint: 'man sketch'}],
-    price: 9500,
-    medium: 'Sketch',
-    style: 'Realism',
-    dimensions: '11x14in',
-    year: 2023,
-    currency: 'INR',
-    status: 'pending',
-    inventoryCount: 1,
-    tags: ['sketch', 'portrait', 'traditional'],
-    createdAt: new Date().toISOString(),
-  },
+    },
+      {
+        id: 'p1',
+        sellerId: '3',
+        artistName: 'Chloe Dubois',
+        title: 'Midnight Diner',
+        description: 'A candid shot of a late-night diner in a deserted street, capturing a moment of solitude.',
+        images: [{url: 'https://picsum.photos/seed/pending1/800/600', hint: 'diner photo'}],
+        price: 450,
+        medium: 'Photography',
+        style: 'Realism',
+        dimensions: '16x20in',
+        year: 2023,
+        currency: 'USD',
+        status: 'pending',
+        inventoryCount: 1,
+        tags: ['photography', 'urban', 'night'],
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'p2',
+        sellerId: '4',
+        artistName: 'Aarav Sharma',
+        title: 'The Weaver',
+        description: 'A sketch capturing the focused expression of a traditional weaver at his loom.',
+        images: [{url: 'https://picsum.photos/seed/pending2/600/800', hint: 'man sketch'}],
+        price: 9500,
+        medium: 'Sketch',
+        style: 'Realism',
+        dimensions: '11x14in',
+        year: 2023,
+        currency: 'INR',
+        status: 'pending',
+        inventoryCount: 1,
+        tags: ['sketch', 'portrait', 'traditional'],
+        createdAt: new Date().toISOString(),
+      },
 ];
 
 
@@ -257,16 +255,19 @@ const artworksCollection = collection(db, 'artworks');
 const ordersCollection = collection(db, 'orders');
 
 // Simulate API calls
-export const getArtworks = async (status: ArtworkStatus = 'active'): Promise<Artwork[]> => {
-    return artworks.filter(art => art.status === status);
+export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> => {
+    if (status) {
+        return allArtworks.filter(art => art.status === status);
+    }
+    return allArtworks.filter(art => art.status === 'active' || art.status === 'sold');
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
-  return pendingArtworks;
+  return allArtworks.filter(art => art.status === 'pending');
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
-  return artworks.find(art => art.id === id) || pendingArtworks.find(art => art.id === id);
+  return allArtworks.find(art => art.id === id);
 };
 
 export const getArtists = async (): Promise<Artist[]> => {
@@ -282,13 +283,11 @@ export const getArtistByUserId = async (userId: string): Promise<Artist | undefi
 }
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
-    return artworks.filter(art => art.sellerId === artistId && art.status === 'active');
+    return allArtworks.filter(art => art.sellerId === artistId && art.status === 'active');
 };
 
 export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwork[]> => {
-    const allUserArtworks = artworks.filter(art => art.sellerId === sellerId);
-    const allPendingArtworks = pendingArtworks.filter(art => art.sellerId === sellerId);
-    return [...allUserArtworks, ...allPendingArtworks];
+    return allArtworks.filter(art => art.sellerId === sellerId);
 };
 
 export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
@@ -298,29 +297,24 @@ export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt
         createdAt: new Date().toISOString(),
         status: 'pending',
     };
-    pendingArtworks.push(newArtwork);
+    allArtworks.push(newArtwork);
     console.log("New artwork submitted for review:", newArtwork);
     return newArtwork;
 };
 
 export const approveArtwork = async (id: string): Promise<void> => {
-    const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
-    if (artworkIndex > -1) {
-        const [approvedArtwork] = pendingArtworks.splice(artworkIndex, 1);
-        approvedArtwork.status = 'active';
-        artworks.push(approvedArtwork);
-        console.log("Artwork approved:", approvedArtwork);
+    const artwork = allArtworks.find(art => art.id === id);
+    if (artwork) {
+        artwork.status = 'active';
+        console.log("Artwork approved:", artwork);
     }
 };
 
 export const rejectArtwork = async (id: string): Promise<void> => {
-    const artworkIndex = pendingArtworks.findIndex(art => art.id === id);
-    if (artworkIndex > -1) {
-        const [rejectedArtwork] = pendingArtworks.splice(artworkIndex, 1);
-        rejectedArtwork.status = 'rejected';
-        // We add the rejected artwork to the main list so the seller can see the status.
-        artworks.push(rejectedArtwork); 
-        console.log("Artwork rejected:", rejectedArtwork);
+    const artwork = allArtworks.find(art => art.id === id);
+    if (artwork) {
+        artwork.status = 'rejected';
+        console.log("Artwork rejected:", artwork);
     }
 };
 
@@ -347,7 +341,7 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
 
     // Simulate updating artwork status
     items.forEach(item => {
-        const artwork = artworks.find(a => a.id === item.id);
+        const artwork = allArtworks.find(a => a.id === item.id);
         if (artwork) {
             artwork.status = 'sold';
             artwork.inventoryCount = 0;
@@ -357,5 +351,3 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
     console.log("New order created:", newOrder);
     return newOrder;
 }
-
-    

@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import HeroVideo from '@/components/hero-video';
 import {
@@ -11,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { ArtworkCard } from '@/components/artwork-card';
 import { getArtworks } from '@/lib/data';
 import type { Artwork } from '@/lib/types';
+import { RainEffect } from '@/components/rain-effect';
+import { BubbleEffect } from '@/components/bubble-effect';
 
 export default async function Home() {
   const artworks: Artwork[] = await getArtworks();
@@ -22,6 +25,8 @@ export default async function Home() {
         <div className="absolute top-0 left-0 w-full h-full">
             <HeroVideo />
         </div>
+        <RainEffect />
+        <BubbleEffect />
         <div className="relative z-10 flex h-full flex-col items-center justify-center bg-black/30 p-4 text-center w-full">
           <h1 className="font-headline text-5xl font-bold md:text-7xl">Discover Your Next Masterpiece</h1>
           <p className="mt-4 max-w-2xl text-lg text-gray-200">

@@ -9,26 +9,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Palette, Loader2, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import '../login/login.css'; // Re-using the same CSS for consistency
 
 
 const signupSchema = z.object({
@@ -71,11 +62,6 @@ export default function SignupPage() {
       await updateProfile(userCredential.user, {
         displayName: data.name,
       });
-
-      // Here you would typically save the user's role to your database (e.g., Firestore)
-      // By default, all users are buyers. A separate flow will handle becoming a seller.
-      console.log("User signed up with default role: buyer");
-
       await sendEmailVerification(userCredential.user);
       
       setNotification("We've sent a verification link to your email address. Please check your inbox (and spam folder) to activate your account. You can now log in.");
@@ -97,18 +83,10 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-transparent p-4">
-      <Card className="w-full max-w-sm bg-glass">
-        <CardHeader className="text-center">
-          <div className="mb-4 flex justify-center">
-            <Palette className="h-10 w-10 text-accent" />
-          </div>
-          <CardTitle className="font-headline text-3xl">Create an Account</CardTitle>
-          <CardDescription>Join ArtVista to discover and collect art.</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="flex min-h-[calc(100vh-128px)] items-center justify-center p-4">
+       <div className="form-wrapper">
           {notification && (
-            <Alert variant="default" className="mb-4 border-green-500 text-green-700">
+            <Alert variant="default" className="absolute -top-24 w-full max-w-sm border-green-500 text-green-700 bg-white z-10">
               <CheckCircle className="h-4 w-4 !text-green-500" />
               <AlertTitle>Verification Email Sent!</AlertTitle>
               <AlertDescription>
@@ -116,61 +94,73 @@ export default function SignupPage() {
               </AlertDescription>
             </Alert>
           )}
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="form signup-form">
+            <div id="login-area">
+              <p>SIGN UP</p>
+              <p id="behind">Create your account</p>
+            </div>
+            
+            <div id="name-area">
+               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
+                  <FormItem className="w-full">
                     <FormControl>
-                      <Input placeholder="Leonardo da Vinci" {...field} />
+                      <input placeholder="NAME" className="input" type="text" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="form-message" />
                   </FormItem>
                 )}
               />
+            </div>
+            
+            <div id="email-area">
               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
+                  <FormItem className="w-full">
                     <FormControl>
-                      <Input type="email" placeholder="m@example.com" {...field} />
+                      <input placeholder="EMAIL" className="input" type="text" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="form-message" />
                   </FormItem>
                 )}
               />
+            </div>
+
+            <div id="password-area">
               <FormField
                 control={form.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
+                  <FormItem className="w-full">
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <input placeholder="PASSWORD" className="input" type="password" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="form-message"/>
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Create Account
-              </Button>
-            </form>
-          </Form>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{' '}
-            <Link href="/login" className="underline hover:text-accent">
-              Login
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+            </div>
+
+            <div id="footer-area">
+              <button type="submit" disabled={loading}>
+                 {loading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Create Account'}
+              </button>
+              <div id="text-inside">
+                <p>Already have an account?</p>
+                <Link href="/login" id="link">Log In</Link>
+              </div>
+            </div>
+
+            <div id="background-color" />
+            <div id="whitefilter" />
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

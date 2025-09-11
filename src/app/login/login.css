@@ -12,8 +12,8 @@
   flex-direction: column;
   align-items: center;
   background-color: white;
-  width: 15.5em;
-  height: 25.5em; /* Adjusted height for social icons */
+  width: 17.5em;
+  height: 27.5em; /* Adjusted height for social icons */
   border: 2px solid #24135a;
   border-bottom-left-radius: 1.5em;
   border-top-right-radius: 1.5em;
@@ -26,15 +26,15 @@
 }
 
 .signup-form {
-    height: 23em;
+    height: 25em;
 }
 
 .form:hover {
-  width: 16em;
-  height: 26em; /* Adjusted height for social icons */
+  width: 18em;
+  height: 28em; /* Adjusted height for social icons */
 }
 .signup-form:hover {
-    height: 23.5em;
+    height: 25.5em;
 }
 
 
@@ -327,4 +327,3 @@
 #social-area:hover #link-circle button {
     color: white;
 }
-

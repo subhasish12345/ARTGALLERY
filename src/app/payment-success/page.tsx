@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -23,12 +22,43 @@ function SuccessContent() {
         return null;
     }
 
-    const copyToClipboard = (text: string, label: string) => {
-        navigator.clipboard.writeText(text);
-        toast({
-            title: "Copied to Clipboard",
-            description: `${label} has been copied.`,
-        });
+    const copyToClipboard = async (text: string, label: string) => {
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                ta.setAttribute('readonly', 'true');
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            toast({ title: 'Copied to Clipboard', description: `${label} has been copied.` });
+        } catch (e) {
+            // Clipboard API may be blocked by Permissions Policy in embedded previews
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                ta.setAttribute('readonly', 'true');
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                toast({ title: 'Copied to Clipboard', description: `${label} has been copied.` });
+            } catch {
+                toast({
+                    variant: 'destructive',
+                    title: 'Copy blocked',
+                    description: 'Your browser or this page blocks clipboard access. Select and copy manually.',
+                });
+            }
+        }
     };
 
     return (

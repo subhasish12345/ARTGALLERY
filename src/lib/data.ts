@@ -334,12 +334,13 @@ export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwor
 export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
   await new Promise((r) => setTimeout(r, 100));
   try {
-    const docRef = await addDoc(collection(db, 'artworks'), {
+    const payload: Omit<Artwork, 'id'> = {
       ...artworkData,
       createdAt: new Date().toISOString(),
       status: 'pending',
-    } as any);
-    const saved: Artwork = { id: docRef.id, ...(await (await getDoc(docRef)).data() as any) } as any;
+    } as any;
+    const docRef = await addDoc(collection(db, 'artworks'), payload as any);
+    const saved: Artwork = { id: docRef.id, ...payload } as Artwork;
     console.log('New artwork submitted for review (Firestore):', saved);
     return saved;
   } catch {

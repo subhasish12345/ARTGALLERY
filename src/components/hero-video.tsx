@@ -47,9 +47,16 @@ const HeroVideo: React.FC = () => {
       aria-hidden
       className="w-full h-full object-cover brightness-50 pointer-events-none select-none [transform:translateZ(0)]"
       poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+      crossOrigin="anonymous"
+      controlsList="nodownload noplaybackrate noremoteplayback"
+      disablePictureInPicture
     >
       <source
-        src="https://assets.mixkit.co/videos/preview/mixkit-abstract-liquid-painting-34591-large.mp4"
+        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
+        type="video/webm"
+      />
+      <source
+        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
         type="video/mp4"
       />
       Your browser does not support the video tag.

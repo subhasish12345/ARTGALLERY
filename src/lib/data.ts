@@ -332,38 +332,61 @@ export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwor
 };
 
 export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt' | 'status'>): Promise<Artwork> => {
-    await new Promise(resolve => setTimeout(resolve, 500));
+  await new Promise((r) => setTimeout(r, 100));
+  try {
+    const docRef = await addDoc(collection(db, 'artworks'), {
+      ...artworkData,
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+    } as any);
+    const saved: Artwork = { id: docRef.id, ...(await (await getDoc(docRef)).data() as any) } as any;
+    console.log('New artwork submitted for review (Firestore):', saved);
+    return saved;
+  } catch {
     const newArtwork: Artwork = {
-        ...artworkData,
-        id: `new-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        status: 'pending',
+      ...artworkData,
+      id: `new-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      status: 'pending',
     };
     dbInstance.allArtworks.push(newArtwork);
-    console.log("New artwork submitted for review:", newArtwork);
+    console.log('New artwork submitted for review (mock):', newArtwork);
     return newArtwork;
+  }
 };
 
 export const approveArtwork = async (id: string): Promise<void> => {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    const artwork = dbInstance.allArtworks.find(art => art.id === id);
+  await new Promise((r) => setTimeout(r, 100));
+  try {
+    await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
+    console.log('Artwork approved (Firestore):', id);
+    return;
+  } catch {
+    const artwork = dbInstance.allArtworks.find((art) => art.id === id);
     if (artwork) {
-        artwork.status = 'active';
-        console.log("Artwork approved:", artwork);
+      artwork.status = 'active';
+      console.log('Artwork approved (mock):', artwork);
     } else {
-        console.error(`Artwork with id ${id} not found for approval.`);
+      console.error(`Artwork with id ${id} not found for approval.`);
     }
+  }
 };
 
 export const rejectArtwork = async (id: string): Promise<void> => {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    const artwork = dbInstance.allArtworks.find(art => art.id === id);
+  await new Promise((r) => setTimeout(r, 100));
+  try {
+    await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
+    console.log('Artwork rejected (Firestore):', id);
+    return;
+  } catch {
+    const artwork = dbInstance.allArtworks.find((art) => art.id === id);
     if (artwork) {
-        artwork.status = 'rejected';
-        console.log("Artwork rejected:", artwork);
+      artwork.status = 'rejected';
+      console.log('Artwork rejected (mock):', artwork);
     } else {
-        console.error(`Artwork with id ${id} not found for rejection.`);
+      console.error(`Artwork with id ${id} not found for rejection.`);
     }
+  }
 };
 
 export const createOrder = async (userId: string, items: CartItem[], total: number): Promise<Order> => {

@@ -9,31 +9,22 @@ const HeroVideo: React.FC = () => {
     const v = videoRef.current;
     if (!v) return;
 
-    const tryPlay = () => {
-      v.defaultMuted = true;
-      v.muted = true;
-      v.playsInline = true;
-      const p = v.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          // Retry once on canplay in case autoplay was blocked until metadata loaded
-          const onCanPlay = () => {
-            v.play().catch(() => {});
-            v.removeEventListener('canplay', onCanPlay);
-          };
-          v.addEventListener('canplay', onCanPlay, { once: true });
-        });
-      }
-    };
+    // Set attributes programmatically to be safe
+    v.defaultMuted = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.loop = true;
+    v.autoplay = true;
 
-    tryPlay();
-
-    return () => {
-      // pause to free resources if component unmounts
-      try {
-        v.pause();
-      } catch {}
-    };
+    const promise = v.play();
+    if (promise !== undefined) {
+      promise.catch(error => {
+        // Autoplay was prevented.
+        console.warn("Video autoplay was prevented:", error);
+        // We can try to play again once the user interacts with the page,
+        // but for a background video, being silent is often the best approach.
+      });
+    }
   }, []);
 
   return (
@@ -52,11 +43,7 @@ const HeroVideo: React.FC = () => {
       disablePictureInPicture
     >
       <source
-        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
-        type="video/webm"
-      />
-      <source
-        src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+        src="https://cdn.pixabay.com/video/2024/05/27/211515_large.mp4"
         type="video/mp4"
       />
       Your browser does not support the video tag.

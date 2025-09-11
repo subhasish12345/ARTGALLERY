@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AdminGuard } from "@/components/admin-guard";
 import type { Artwork } from "@/lib/types";
-import { db } from "@/lib/firebase";
-import { collection, getDocs, query, where, doc, updateDoc } from "firebase/firestore";
+import { doc, updateDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,7 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Check, Loader2, X, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { getPendingArtworks } from "@/lib/data";
+import { getPendingArtworks, approveArtwork, rejectArtwork } from "@/lib/data";
 
 export default function AdminSubmissionsPage() {
   const [submissions, setSubmissions] = useState<Artwork[]>([]);
@@ -51,7 +50,7 @@ export default function AdminSubmissionsPage() {
   const handleApprove = async (id: string) => {
     setUpdatingId(id);
     try {
-      await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
+      await approveArtwork(id);
       toast({
         title: "Success",
         description: "Artwork has been approved and is now live.",
@@ -59,25 +58,11 @@ export default function AdminSubmissionsPage() {
       await fetchSubmissions();
     } catch (error) {
       console.error("Failed to approve artwork:", error);
-       // Fallback for demo mode
-      const res = await fetch('/api/submissions', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, action: 'approve' }),
+      toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not approve the artwork.",
       });
-      if(res.ok) {
-         toast({
-            title: "Success",
-            description: "Artwork has been approved and is now live.",
-        });
-        await fetchSubmissions();
-      } else {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Could not approve the artwork.",
-        });
-      }
     } finally {
       setUpdatingId(null);
     }
@@ -86,7 +71,7 @@ export default function AdminSubmissionsPage() {
   const handleReject = async (id: string) => {
     setUpdatingId(id);
     try {
-      await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
+      await rejectArtwork(id);
        toast({
         title: "Artwork Rejected",
         description: "The artwork submission has been rejected.",
@@ -94,25 +79,11 @@ export default function AdminSubmissionsPage() {
       await fetchSubmissions();
     } catch (error) {
       console.error("Failed to reject artwork:", error);
-        // Fallback for demo mode
-        const res = await fetch('/api/submissions', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, action: 'reject' }),
-        });
-        if(res.ok) {
-            toast({
-                title: "Artwork Rejected",
-                description: "The artwork submission has been rejected.",
-            });
-            await fetchSubmissions();
-        } else {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Could not reject the artwork.",
-            });
-        }
+      toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not reject the artwork.",
+      });
     } finally {
       setUpdatingId(null);
     }
@@ -149,7 +120,7 @@ export default function AdminSubmissionsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              {submissions.map((artwork) => (
+              {submissions.map((artwork, idx) => (
                 <Card key={artwork.id} className="bg-card">
                   <CardHeader>
                     <div className="relative aspect-video w-full">
@@ -160,7 +131,7 @@ export default function AdminSubmissionsPage() {
                         sizes="(max-width: 768px) 100vw, 50vw"
                         style={{objectFit:"cover"}}
                         className="rounded-md"
-                        priority
+                        priority={idx < 2}
                         data-ai-hint={artwork.images[0].hint}
                       />
                     </div>

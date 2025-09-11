@@ -38,7 +38,7 @@ export function ArtworkDetailClient({ artwork, artist }: ArtworkDetailClientProp
               alt={artwork.title}
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes="(max-width: 768px) 90vw, 45vw"
               style={{objectFit:"contain"}}
               className="rounded-md"
               data-ai-hint={artwork.images[0].hint}

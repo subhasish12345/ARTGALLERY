@@ -268,8 +268,8 @@ const dbInstance = globalWithDb._mockDb;
 // Prefer Firestore if it has data; otherwise use in-memory demo store
 const mapDocs = (docs: any[]): Artwork[] => docs.map((d: any) => ({ id: d.id, ...(d.data() as any) })) as Artwork[];
 
-const fallbackToMock = (e: any) => {
-    // console.log("Firestore query failed, falling back to mock data.", e.code);
+const fallbackToMock = (e: any): null => {
+    // console.log("Firestore query failed, falling back to mock data.", e?.code || e?.message);
     return null;
 }
 
@@ -371,7 +371,8 @@ export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt
     const saved: Artwork = { id: docRef.id, ...payload } as Artwork;
     console.log('New artwork submitted for review (Firestore):', saved);
     return saved;
-  } catch {
+  } catch (e) {
+    fallbackToMock(e);
     const newArtwork: Artwork = {
       ...artworkData,
       id: `new-${Date.now()}`,
@@ -389,8 +390,8 @@ export const approveArtwork = async (id: string): Promise<void> => {
   try {
     await updateDoc(doc(db, 'artworks', id), { status: 'active' });
     console.log('Artwork approved (Firestore):', id);
-    return;
-  } catch {
+  } catch (e) {
+    fallbackToMock(e);
     const artwork = dbInstance.allArtworks.find((art) => art.id === id);
     if (artwork) {
       artwork.status = 'active';
@@ -406,8 +407,8 @@ export const rejectArtwork = async (id: string): Promise<void> => {
   try {
     await updateDoc(doc(db, 'artworks', id), { status: 'rejected' });
     console.log('Artwork rejected (Firestore):', id);
-    return;
-  } catch {
+  } catch (e) {
+    fallbackToMock(e);
     const artwork = dbInstance.allArtworks.find((art) => art.id === id);
     if (artwork) {
       artwork.status = 'rejected';
@@ -449,7 +450,8 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
         });
         await batch.commit();
         console.log("Artwork statuses updated in Firestore for order.");
-    } catch {
+    } catch(e) {
+        fallbackToMock(e);
         items.forEach(item => {
             const artwork = dbInstance.allArtworks.find(a => a.id === item.id);
             if (artwork) {

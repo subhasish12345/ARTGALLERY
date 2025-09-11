@@ -15,12 +15,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Trash2, ShoppingCart } from "lucide-react";
+import { Trash2, ShoppingCart, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function CartPage() {
   const { items, removeItem, totalPrice } = useCart();
   const { toast } = useToast();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const handleRemoveItem = (id: string, title: string) => {
     removeItem(id);
@@ -41,6 +48,14 @@ export default function CartPage() {
   // Placeholder for shipping, can be made more dynamic later
   const shippingCost = items.length > 0 ? 50 : 0;
   const totalWithShipping = totalPrice + shippingCost;
+
+  if (!isClient) {
+    return (
+        <div className="flex h-[80vh] items-center justify-center">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -67,6 +82,7 @@ export default function CartPage() {
                       src={item.images[0].url}
                       alt={item.title}
                       fill
+                      sizes="100px"
                       style={{objectFit:"cover"}}
                       className="rounded-md"
                       data-ai-hint={item.images[0].hint}
@@ -126,4 +142,3 @@ export default function CartPage() {
     </div>
   );
 }
-

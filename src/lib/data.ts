@@ -1,4 +1,3 @@
-
 import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Artist, Artwork, ArtworkStatus, Order } from './types';
@@ -266,23 +265,45 @@ const dbInstance = globalWithDb._mockDb;
 
 // --- API FUNCTIONS ---
 
-// Simulate API calls
+// Prefer Firestore if it has data; otherwise use in-memory demo store
+const mapDocs = (docs: any[]): Artwork[] => docs.map((d: any) => ({ id: d.id, ...(d.data() as any) })) as Artwork[];
+
 export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> => {
-    await new Promise(resolve => setTimeout(resolve, 100)); // Simulate network delay
+  await new Promise((r) => setTimeout(r, 50));
+  try {
+    const col = collection(db, 'artworks');
+    let snap;
     if (status) {
-        return dbInstance.allArtworks.filter(art => art.status === status);
+      snap = await getDocs(query(col, where('status', '==', status)) as any);
+    } else {
+      snap = await getDocs(query(col, where('status', 'in', ['active', 'sold'])) as any);
     }
-    return dbInstance.allArtworks.filter(art => art.status === 'active' || art.status === 'sold');
+    const rows = mapDocs(snap.docs);
+    if (rows.length > 0) return rows;
+  } catch {}
+  if (status) return dbInstance.allArtworks.filter((a) => a.status === status);
+  return dbInstance.allArtworks.filter((a) => a.status === 'active' || a.status === 'sold');
 };
 
 export const getPendingArtworks = async (): Promise<Artwork[]> => {
-  await new Promise(resolve => setTimeout(resolve, 100));
-  return dbInstance.allArtworks.filter(art => art.status === 'pending');
+  await new Promise((r) => setTimeout(r, 50));
+  try {
+    const col = collection(db, 'artworks');
+    const snap = await getDocs(query(col, where('status', '==', 'pending')) as any);
+    const rows = mapDocs(snap.docs);
+    if (rows.length > 0) return rows;
+  } catch {}
+  return dbInstance.allArtworks.filter((art) => art.status === 'pending');
 };
 
 export const getArtworkById = async (id: string): Promise<Artwork | undefined> => {
-  await new Promise(resolve => setTimeout(resolve, 100));
-  return dbInstance.allArtworks.find(art => art.id === id);
+  await new Promise((r) => setTimeout(r, 50));
+  try {
+    const ref = doc(db, 'artworks', id);
+    const ds = await getDoc(ref);
+    if (ds.exists()) return { id: ds.id, ...(ds.data() as any) } as Artwork;
+  } catch {}
+  return dbInstance.allArtworks.find((art) => art.id === id);
 };
 
 export const getArtists = async (): Promise<Artist[]> => {

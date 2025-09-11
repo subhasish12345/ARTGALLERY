@@ -387,7 +387,7 @@ export const submitArtwork = async (artworkData: Omit<Artwork, 'id' | 'createdAt
 export const approveArtwork = async (id: string): Promise<void> => {
   await new Promise((r) => setTimeout(r, 100));
   try {
-    await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
+    await updateDoc(doc(db, 'artworks', id), { status: 'active' });
     console.log('Artwork approved (Firestore):', id);
     return;
   } catch {
@@ -404,7 +404,7 @@ export const approveArtwork = async (id: string): Promise<void> => {
 export const rejectArtwork = async (id: string): Promise<void> => {
   await new Promise((r) => setTimeout(r, 100));
   try {
-    await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
+    await updateDoc(doc(db, 'artworks', id), { status: 'rejected' });
     console.log('Artwork rejected (Firestore):', id);
     return;
   } catch {

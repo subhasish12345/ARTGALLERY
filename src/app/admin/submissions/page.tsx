@@ -27,8 +27,10 @@ export default function AdminSubmissionsPage() {
   const fetchSubmissions = async () => {
     setLoading(true);
     try {
-      const pending = await getPendingArtworks();
-      setSubmissions(pending);
+      const res = await fetch('/api/submissions?status=pending', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load submissions');
+      const data = await res.json();
+      setSubmissions(data.submissions as Artwork[]);
     } catch (error) {
       console.error("Failed to fetch submissions:", error);
       toast({
@@ -48,13 +50,17 @@ export default function AdminSubmissionsPage() {
   const handleApprove = async (id: string) => {
     setUpdatingId(id);
     try {
-      await approveArtwork(id);
+      const res = await fetch('/api/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, action: 'approve' }),
+      });
+      if (!res.ok) throw new Error('Approve failed');
       toast({
         title: "Success",
         description: "Artwork has been approved and is now live.",
       });
-      // Refresh the list
-      fetchSubmissions();
+      await fetchSubmissions();
     } catch (error) {
       console.error("Failed to approve artwork:", error);
       toast({
@@ -70,13 +76,17 @@ export default function AdminSubmissionsPage() {
   const handleReject = async (id: string) => {
     setUpdatingId(id);
     try {
-      await rejectArtwork(id);
+      const res = await fetch('/api/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, action: 'reject' }),
+      });
+      if (!res.ok) throw new Error('Reject failed');
       toast({
         title: "Artwork Rejected",
         description: "The artwork submission has been rejected.",
       });
-      // Refresh the list
-      fetchSubmissions();
+      await fetchSubmissions();
     } catch (error) {
       console.error("Failed to reject artwork:", error);
       toast({

@@ -1,11 +1,9 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdminGuard } from "@/components/admin-guard";
-import { getPendingArtworks, approveArtwork, rejectArtwork } from "@/lib/data";
 import type { Artwork } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {

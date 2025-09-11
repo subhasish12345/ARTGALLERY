@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Check, Loader2, X, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getPendingArtworks } from "@/lib/data";
 
 export default function AdminSubmissionsPage() {
   const [submissions, setSubmissions] = useState<Artwork[]>([]);
@@ -29,18 +30,8 @@ export default function AdminSubmissionsPage() {
   const fetchSubmissions = async () => {
     setLoading(true);
     try {
-      const snap = await getDocs(query(collection(db, 'artworks'), where('status', '==', 'pending')) as any);
-      const data = snap.docs.map(d => ({ id: d.id, ...(d.data() as any) })) as Artwork[];
-      if (data.length === 0) {
-        // Fallback to API (mock) so demos still work
-        const res = await fetch('/api/submissions?status=pending', { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          setSubmissions(json.submissions as Artwork[]);
-          return;
-        }
-      }
-      setSubmissions(data);
+        const data = await getPendingArtworks();
+        setSubmissions(data);
     } catch (error) {
       console.error("Failed to fetch submissions:", error);
       toast({
@@ -60,16 +51,7 @@ export default function AdminSubmissionsPage() {
   const handleApprove = async (id: string) => {
     setUpdatingId(id);
     try {
-      try {
-        await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
-      } catch {
-        const res = await fetch('/api/submissions', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, action: 'approve' }),
-        });
-        if (!res.ok) throw new Error('Approve failed');
-      }
+      await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
       toast({
         title: "Success",
         description: "Artwork has been approved and is now live.",
@@ -77,11 +59,25 @@ export default function AdminSubmissionsPage() {
       await fetchSubmissions();
     } catch (error) {
       console.error("Failed to approve artwork:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not approve the artwork.",
+       // Fallback for demo mode
+      const res = await fetch('/api/submissions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action: 'approve' }),
       });
+      if(res.ok) {
+         toast({
+            title: "Success",
+            description: "Artwork has been approved and is now live.",
+        });
+        await fetchSubmissions();
+      } else {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not approve the artwork.",
+        });
+      }
     } finally {
       setUpdatingId(null);
     }
@@ -90,28 +86,33 @@ export default function AdminSubmissionsPage() {
   const handleReject = async (id: string) => {
     setUpdatingId(id);
     try {
-      try {
-        await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
-      } catch {
-        const res = await fetch('/api/submissions', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, action: 'reject' }),
-        });
-        if (!res.ok) throw new Error('Reject failed');
-      }
-      toast({
+      await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
+       toast({
         title: "Artwork Rejected",
         description: "The artwork submission has been rejected.",
       });
       await fetchSubmissions();
     } catch (error) {
       console.error("Failed to reject artwork:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not reject the artwork.",
-      });
+        // Fallback for demo mode
+        const res = await fetch('/api/submissions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action: 'reject' }),
+        });
+        if(res.ok) {
+            toast({
+                title: "Artwork Rejected",
+                description: "The artwork submission has been rejected.",
+            });
+            await fetchSubmissions();
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not reject the artwork.",
+            });
+        }
     } finally {
       setUpdatingId(null);
     }

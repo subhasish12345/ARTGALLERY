@@ -268,6 +268,11 @@ const dbInstance = globalWithDb._mockDb;
 // Prefer Firestore if it has data; otherwise use in-memory demo store
 const mapDocs = (docs: any[]): Artwork[] => docs.map((d: any) => ({ id: d.id, ...(d.data() as any) })) as Artwork[];
 
+const fallbackToMock = (e: any) => {
+    // console.log("Firestore query failed, falling back to mock data.", e.code);
+    return null;
+}
+
 export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> => {
   await new Promise((r) => setTimeout(r, 50));
   try {
@@ -280,7 +285,10 @@ export const getArtworks = async (status?: ArtworkStatus): Promise<Artwork[]> =>
     }
     const rows = mapDocs(snap.docs);
     if (rows.length > 0) return rows;
-  } catch {}
+  } catch (e) {
+    fallbackToMock(e);
+  }
+  // Fallback if firestore fails or has no data
   if (status) return dbInstance.allArtworks.filter((a) => a.status === status);
   return dbInstance.allArtworks.filter((a) => a.status === 'active' || a.status === 'sold');
 };
@@ -292,7 +300,9 @@ export const getPendingArtworks = async (): Promise<Artwork[]> => {
     const snap = await getDocs(query(col, where('status', '==', 'pending')) as any);
     const rows = mapDocs(snap.docs);
     if (rows.length > 0) return rows;
-  } catch {}
+  } catch (e) {
+    fallbackToMock(e);
+  }
   return dbInstance.allArtworks.filter((art) => art.status === 'pending');
 };
 
@@ -302,7 +312,9 @@ export const getArtworkById = async (id: string): Promise<Artwork | undefined> =
     const ref = doc(db, 'artworks', id);
     const ds = await getDoc(ref);
     if (ds.exists()) return { id: ds.id, ...(ds.data() as any) } as Artwork;
-  } catch {}
+  } catch (e) {
+    fallbackToMock(e);
+  }
   return dbInstance.allArtworks.find((art) => art.id === id);
 };
 
@@ -323,11 +335,27 @@ export const getArtistByUserId = async (userId: string): Promise<Artist | undefi
 
 export const getArtworksByArtist = async (artistId: string): Promise<Artwork[]> => {
     await new Promise(resolve => setTimeout(resolve, 100));
+    try {
+        const col = collection(db, 'artworks');
+        const snap = await getDocs(query(col, where('sellerId', '==', artistId), where('status', '==', 'active')) as any);
+        const rows = mapDocs(snap.docs);
+        if (rows.length > 0) return rows;
+    } catch (e) {
+        fallbackToMock(e);
+    }
     return dbInstance.allArtworks.filter(art => art.sellerId === artistId && art.status === 'active');
 };
 
 export const getAllArtworksBySellerId = async (sellerId: string): Promise<Artwork[]> => {
     await new Promise(resolve => setTimeout(resolve, 100));
+    try {
+        const col = collection(db, 'artworks');
+        const snap = await getDocs(query(col, where('sellerId', '==', sellerId)) as any);
+        const rows = mapDocs(snap.docs);
+        if (rows.length > 0) return rows;
+    } catch (e) {
+        fallbackToMock(e);
+    }
     return dbInstance.allArtworks.filter(art => art.sellerId === sellerId);
 };
 
@@ -413,15 +441,26 @@ export const createOrder = async (userId: string, items: CartItem[], total: numb
     };
 
     // Simulate updating artwork status
-    items.forEach(item => {
-        const artwork = dbInstance.allArtworks.find(a => a.id === item.id);
-        if (artwork) {
-            artwork.status = 'sold';
-            artwork.inventoryCount = 0;
-        }
-    });
+    try {
+        const batch = writeBatch(db);
+        items.forEach(item => {
+            const artRef = doc(db, "artworks", item.id);
+            batch.update(artRef, { status: "sold", inventoryCount: 0 });
+        });
+        await batch.commit();
+        console.log("Artwork statuses updated in Firestore for order.");
+    } catch {
+        items.forEach(item => {
+            const artwork = dbInstance.allArtworks.find(a => a.id === item.id);
+            if (artwork) {
+                artwork.status = 'sold';
+                artwork.inventoryCount = 0;
+            }
+        });
+        console.log("Artwork statuses updated in mock data for order.");
+    }
 
-    console.log("New order created:", newOrder);
     // In a real app, you would save the order to the database here.
+    console.log("New order created:", newOrder);
     return newOrder;
 }

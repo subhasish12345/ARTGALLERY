@@ -6,12 +6,12 @@ import { getStorage } from 'firebase/storage';
 
 
 const firebaseConfig = {
-  "projectId": "artvista-d6uxn",
-  "appId": "1:877089573469:web:9d3410842b9b84c81b5bb4",
-  "storageBucket": "artvista-d6uxn.firebasestorage.app",
-  "apiKey": "AIzaSyCaLJTnL8iEQguycagom_RqOWZLLJz_Kn4",
-  "authDomain": "artvista-d6uxn.firebaseapp.com",
-  "messagingSenderId": "877089573469"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 // Initialize Firebase

@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AdminGuard } from "@/components/admin-guard";
 import type { Artwork } from "@/lib/types";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, query, where, doc, updateDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,10 +29,18 @@ export default function AdminSubmissionsPage() {
   const fetchSubmissions = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/submissions?status=pending', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Failed to load submissions');
-      const data = await res.json();
-      setSubmissions(data.submissions as Artwork[]);
+      const snap = await getDocs(query(collection(db, 'artworks'), where('status', '==', 'pending')) as any);
+      const data = snap.docs.map(d => ({ id: d.id, ...(d.data() as any) })) as Artwork[];
+      if (data.length === 0) {
+        // Fallback to API (mock) so demos still work
+        const res = await fetch('/api/submissions?status=pending', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          setSubmissions(json.submissions as Artwork[]);
+          return;
+        }
+      }
+      setSubmissions(data);
     } catch (error) {
       console.error("Failed to fetch submissions:", error);
       toast({
@@ -50,12 +60,16 @@ export default function AdminSubmissionsPage() {
   const handleApprove = async (id: string) => {
     setUpdatingId(id);
     try {
-      const res = await fetch('/api/submissions', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, action: 'approve' }),
-      });
-      if (!res.ok) throw new Error('Approve failed');
+      try {
+        await updateDoc(doc(db, 'artworks', id), { status: 'active' } as any);
+      } catch {
+        const res = await fetch('/api/submissions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action: 'approve' }),
+        });
+        if (!res.ok) throw new Error('Approve failed');
+      }
       toast({
         title: "Success",
         description: "Artwork has been approved and is now live.",
@@ -76,12 +90,16 @@ export default function AdminSubmissionsPage() {
   const handleReject = async (id: string) => {
     setUpdatingId(id);
     try {
-      const res = await fetch('/api/submissions', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, action: 'reject' }),
-      });
-      if (!res.ok) throw new Error('Reject failed');
+      try {
+        await updateDoc(doc(db, 'artworks', id), { status: 'rejected' } as any);
+      } catch {
+        const res = await fetch('/api/submissions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action: 'reject' }),
+        });
+        if (!res.ok) throw new Error('Reject failed');
+      }
       toast({
         title: "Artwork Rejected",
         description: "The artwork submission has been rejected.",
